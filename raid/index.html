@@ -95,7 +95,7 @@ function gayageum(d){playSamp('kaya',0.45,d,0.15);}
 let lastHitSfx=0;
 const SFX={
   swing(s,sk){
-    if(sk==='reaper'){if(s===3)playSamp('rp3',0.75,0,0.15);else playSamp('rp12',0.75,0,0.08,s===2?rnd(0.93,0.97):rnd(0.83,0.87));return;}
+    if(sk==='reaper'){if(s===3)playSamp('rp3',0.5,0,0.15);else playSamp('rp12',0.5,0,0.08,s===2?rnd(0.93,0.97):rnd(0.83,0.87));return;}
     if(sk==='ghost'){playSamp('zan'+s,0.5,0,0.12,rnd(0.96,1.04));return;}
     if(sk==='ink'){if(s<3){playSamp('ink'+s,0.65,0,0.1,rnd(0.95,1.05));return;}sNoise(0.18,1000,0.9,0.42,'bandpass',380,{a:0.015});
       sNoise(0.15,300,0.7,0.2,'lowpass',null,{a:0.02});sNoise(0.16,3200,0.6,0.05,'highpass',1800,{a:0.03});gayageum(0.05);return;}
@@ -140,7 +140,7 @@ const RUSH_LEN=60,RCHAIN_KEEP=2.5,rMul=()=>1+0.25*Math.min(rChain,12);
 let tut=null,tutForce=false,tutSkipR=null;
 let dly=null,echoes=[],dSt=null,dRes=null,dBoard=null,dBoardDay='',dTag='',dLoading=false;
 let waves2=[],realDt=0,hitstop=0,trauma=0,ts=1,flashT=0,hurtFlash=0,overT=0,camX=AW/2,camY=AH/2,time=0,bannerT=0,bannerText='',strikeFlash=0;
-const VERSION='1127.128';
+const VERSION='1127.129';
 const WCOIN=60,RCOIN_N=3,RCOIN_MAX=600;const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};const rcLeft=()=>{const r=META.rd||{};return r.d===today()?Math.max(0,RCOIN_N-(r.n||0)):RCOIN_N;};let overBtns=null,quitRun=false,rcUsed=false;let hitSrc='',runT=0,endless=false,clearBonus=0,clrW=0,clrK=0;const BOSS_NAMES=['검은 파수꾼','붉은 포격수','심연의 파수꾼'];
 let ult=null,mines=[];const ultMax=()=>U.ultFast?75:100,ultN=()=>rush?4:U.ultMore?8:6;
 const SKINS=[{id:'flash',name:'섬광',price:0,col:'#bff8ff'},{id:'ghost',name:'잔상',price:500,col:'#8a6cff'},{id:'ink',name:'먹물',price:1200,col:'#e8e8ee'},
