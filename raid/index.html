@@ -142,7 +142,7 @@ let tut=null,tutForce=false,tutSkipR=null;
 let dly=null,echoes=[],dSt=null,dRes=null,dBoard=null,dBoardDay='',dTag='',dLoading=false;
 let spMet=[],spUltK=[];
 let waves2=[],realDt=0,hitstop=0,trauma=0,ts=1,flashT=0,hurtFlash=0,overT=0,camX=AW/2,camY=AH/2,time=0,bannerT=0,bannerText='',strikeFlash=0;
-const VERSION='1127.130';
+const VERSION='1127.131';
 const WCOIN=60,RCOIN_N=3,RCOIN_MAX=600;const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};const rcLeft=()=>{const r=META.rd||{};return r.d===today()?Math.max(0,RCOIN_N-(r.n||0)):RCOIN_N;};let overBtns=null,quitRun=false,rcUsed=false;let hitSrc='',runT=0,endless=false,clearBonus=0,clrW=0,clrK=0;const BOSS_NAMES=['검은 파수꾼','붉은 포격수','심연의 파수꾼'];
 let ult=null,mines=[];const ultMax=()=>U.ultFast?75:100,ultN=()=>rush?4:U.ultMore?8:6;
 const SKINS=[{id:'flash',name:'섬광',price:0,col:'#bff8ff'},{id:'ghost',name:'잔상',price:500,col:'#8a6cff'},{id:'ink',name:'먹물',price:1200,col:'#e8e8ee'},
@@ -1928,7 +1928,7 @@ function shopTap(x,y){
   if(inR(x,y,shopUI.back)){state='title';return;}
   for(const c of shopUI.cats||[])if(inR(x,y,c)){if(pv.cat!==c.id){pv.cat=c.id;SFX.tink();if(c.id==='U'){pv.tab='s';pv.sl=[];}else if(c.id==='L'){pv.li=0;legSel();}else{pv.tab='s';pv.sel=skinById(META.eq).set?'flash':META.eq;pvReset();}}return;}
   if(pv.cat==='U'){if(inR(x,y,shopUI.act)){pv.msg='출시 예정이에요';pv.msgT=1.6;SFX.tink();}return;}
-  if(pv.cat==='L'){for(const a of shopUI.arrows||[])if(inR(x,y,a)){pv.li=((pv.li|0)+a.d+LEG.length)%LEG.length;legSel();SFX.tink();return;}if(LEG[pv.li|0]!=='soon'){if(inR(x,y,shopUI.act)){pv.msg='12월 출시 예정이에요';pv.msgT=1.6;SFX.tink();}return;}}
+  if(pv.cat==='L'){for(const a of shopUI.arrows||[])if(inR(x,y,a)){pv.li=((pv.li|0)+a.d+LEG.length)%LEG.length;legSel();SFX.tink();return;}if(LEG[pv.li|0]==='soon'){if(inR(x,y,shopUI.act)){pv.msg='12월 출시 예정이에요';pv.msgT=1.6;SFX.tink();}return;}}
   for(const tb of shopUI.tabs||[])if(inR(x,y,tb)){if(pv.tab!==tb.id){pv.tab=tb.id;pvReset();SFX.tink();}return;}
   for(let i=0;i<shopUI.cards.length;i++)if(inR(x,y,shopUI.cards[i])){const id=shopList()[i].id;if(pv.tab==='t'){if(pv.selT!==id){pv.selT=id;pvReset();}}else if(pv.sel!==id){pv.sel=id;pvReset();}return;}
   if(inR(x,y,shopUI.act)&&pv.tab==='t'){const k=skinById(pv.selT),pr=tPrice(k.id);
