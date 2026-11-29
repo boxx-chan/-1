@@ -146,7 +146,7 @@ const RUSH_LEN=60,RCHAIN_KEEP=2.5,rMul=()=>1+0.25*Math.min(rChain,12);
 let tut=null,tutForce=false,tutSkipR=null;
 let dly=null,echoes=[],dSt=null,dRes=null,dBoard=null,dBoardDay='',dTag='',dLoading=false;
 let waves2=[],realDt=0,hitstop=0,trauma=0,ts=1,flashT=0,hurtFlash=0,overT=0,camX=AW/2,camY=AH/2,time=0,bannerT=0,bannerText='',strikeFlash=0;
-const VERSION='1127.121';
+const VERSION='1127.123';
 const WCOIN=60,RCOIN_N=3,RCOIN_MAX=600;const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};const rcLeft=()=>{const r=META.rd||{};return r.d===today()?Math.max(0,RCOIN_N-(r.n||0)):RCOIN_N;};let overBtns=null,quitRun=false,rcUsed=false;let hitSrc='',runT=0,endless=false,clearBonus=0,clrW=0,clrK=0;const BOSS_NAMES=['검은 파수꾼','붉은 포격수','심연의 파수꾼'];
 let ult=null,mines=[];const ultMax=()=>U.ultFast?75:100,ultN=()=>rush?4:U.ultMore?8:6;
 const SKINS=[{id:'flash',name:'섬광',price:0,col:'#bff8ff'},{id:'ghost',name:'잔상',price:500,col:'#8a6cff'},{id:'ink',name:'먹물',price:1200,col:'#e8e8ee'},
@@ -234,7 +234,7 @@ addEventListener('load',()=>{document.getElementById('svX').onclick=()=>{documen
 function promoClose(off){document.getElementById('promoBox').style.display='none';setTimeout(svMaybe,400);if(off)lss('flash_promo_off',new Date(Date.now()+9*3600e3).toISOString().slice(0,10));}
 addEventListener('load',()=>{document.getElementById('promoX').onclick=()=>promoClose(false);document.getElementById('promoNo').onclick=()=>promoClose(true);document.getElementById('promoGo').onclick=()=>{promoClose(false);acctLogin();};if(nick)setTimeout(promoShow,500);});
 function drawAcctMsg(){if(time<acctMsgT)txt(acctMsg,W/2,H-30,13,/실패|만료/.test(acctMsg)?'#ff8da6':'#8ff',800);}
-const CLANS=['안곡고','저동고','정발고','경기영상과학고','가좌고','주엽고'];let myClan=(()=>{try{return localStorage.getItem('flash_clan')||'';}catch(e){return '';}})(),clanMap=null,clanMsg='',clanMsgT=0,clanBusy=false,clanUI={back:null,opts:[]},clanBtnR=null;
+const CLANS=['안곡고','저동고','정발고','경기영상과학고','가좌고','주엽고','백석고','김포고'];let myClan=(()=>{try{return localStorage.getItem('flash_clan')||'';}catch(e){return '';}})(),clanMap=null,clanMsg='',clanMsgT=0,clanBusy=false,clanUI={back:null,opts:[]},clanBtnR=null;
 function loadClans(cb){if(!rankOn())return;fetch(RANK.url+'/rest/v1/rpc/clan_board',{method:'POST',headers:rankHdr(),body:'{}',cache:'no-store'}).then(x=>x.ok?x.json():[]).catch(()=>[]).then(d=>{const m={};for(const r of d)if(r.clan)m[r.pid]=r.clan;clanMap=m;if(cb)cb();});}
 let clanPick=null;
 let schBusy=false;function openSch(){const b=document.getElementById('schBox'),i=document.getElementById('schIn');i.value='';document.getElementById('schErr').textContent='';b.style.display='flex';setTimeout(()=>{try{i.focus()}catch(e){}},50);}
@@ -264,7 +264,7 @@ function walletSync(){if(!rankOn()||!ptok)return Promise.resolve(false);if(walle
 function walletBoot(){if(!rankOn()||!ptok)return;const old=lsg('flash_oldtok');(old&&old!==ptok?wRpc('wallet_merge',{p_old:old,p_new:ptok}).then(r=>{if(r)lss('flash_oldtok',null);}):Promise.resolve()).then(()=>walletSync()).then(ok=>{if(!ok)return;claimRewards();const cs=pendCodes.splice(0);for(const c of cs)redeemCode(c[0],c[1]);});}
 function redeemCode(code,msg){if(!walletOk){pendCodes.push([code,msg]);return;}wRpc('redeem_code',{p_tok:ptok,p_code:code}).then(r=>{if(r&&r.ok){walletApply(r);renMsg=msg;renUntil=time+5;}else if(r&&r.err==='no_wallet'){walletOk=false;pendCodes.push([code,msg]);walletBoot();}});}
 function earnRun(retry){if(!rankOn()||!ptok||!runId||runCoins<=0)return;const b={p_tok:ptok,p_run:runId,p_mode:rush?'rush':'main',p_wave:wave,p_kills:kills,p_total:Math.round(runCoins)};
-  (walletOk?Promise.resolve(true):walletSync()).then(ok=>{if(!ok){renMsg='코인 지급 실패 (인터넷 확인)';renUntil=time+5;return;}return wRpc('earn_run',b).then(r=>{if(!r){renMsg='코인 지급 실패 (인터넷 확인)';renUntil=time+5;return;}if(r.err==='no_wallet'&&!retry){walletOk=false;return walletSync().then(()=>wRpc('earn_run',b)).then(walletApply);}walletApply(r);if(r.err==='day_cap'){renMsg='오늘 코인 한도(12만)에 도달했어요';renUntil=time+6;}});});}
+  (walletOk?Promise.resolve(true):walletSync()).then(ok=>{if(!ok){renMsg='코인 지급 실패 (인터넷 확인)';renUntil=time+5;return;}return wRpc('earn_run',b).then(r=>{if(!r){renMsg='코인 지급 실패 (인터넷 확인)';renUntil=time+5;return;}if(r.err==='no_wallet'&&!retry){walletOk=false;return walletSync().then(()=>wRpc('earn_run',b)).then(walletApply);}walletApply(r);if(r.soft&&r.got>0){renMsg='오늘 플레이 코인 1만 이후엔 30%만 받아요 (+'+r.got.toLocaleString()+')';renUntil=time+5;}if(r.err==='day_cap'){renMsg='오늘 코인 한도(12만)에 도달했어요';renUntil=time+6;}});});}
 function buyItem(kind,k){if(buyBusy)return;if(!walletOk){walletSync();SFX.hurt();pv.msg='인터넷 연결이 필요해요';pv.msgT=1.8;return;}buyBusy=true;pv.msg='구매 중…';pv.msgT=8;
   wRpc('buy_item',{p_tok:ptok,p_kind:kind,p_id:k.id}).then(r=>{buyBusy=false;if(r&&r.ok){walletApply(r);if(kind==='t')META.eqT=k.id;else{if(k.set)META.eqT=k.id;else if(skinById(META.eq).set)META.eqT='none';META.eq=k.id;}saveMeta();SFX.wave();vib(30);pv.msg=k.name+(kind==='t'?' 트레일':'')+' 구매 완료!';pv.msgT=1.6;}
     else{if(r)walletApply(r);SFX.hurt();pv.msg=r&&r.err==='poor'?'코인이 부족해요':r&&r.err==='owned'?'이미 가지고 있어요':'구매 실패, 다시 시도해 주세요';pv.msgT=1.8;}});}
@@ -1994,14 +1994,14 @@ function drawClanSel(){drawBg();ctx.fillStyle='rgba(5,7,15,0.7)';ctx.fillRect(0,
   txt('학교 선택',W/2,H*0.13,Math.round(clamp(H*0.065,20,30)),'#b8d4ff',900);
   txt('학교별 인원 파악용이에요 · 랭킹 닉네임 옆에 학교가 표시돼요 · 확정하면 24시간 동안 못 바꿔요',W/2,H*0.13+28,Math.round(clamp(H*0.03,11,13)),'rgba(255,255,255,0.65)',600);
   const opts=[...CLANS.map(c=>({v:c,l:c})),{v:'',l:'선택 안 함'},{v:'?',l:'우리 학교가 없어요'}];
-  const n=opts.length,gap=10,bw=Math.min(150,(W-40-gap*(n-1))/n),bh=Math.max(64,Math.min(90,H*0.2)),x0=W/2-(bw*n+gap*(n-1))/2,y0=H*0.36;clanUI.opts=[];
-  opts.forEach((o,i)=>{const r={x:x0+i*(bw+gap),y:y0,w:bw,h:bh,v:o.v};clanUI.opts.push(r);const on=o.v!=='?'&&o.v===myClan,pk=clanPick!==null&&o.v===clanPick,q=o.v==='?';
+  const n=opts.length,nr=n>7?2:1,nc=Math.ceil(n/nr),gap=10,bw=Math.min(150,(W-40-gap*(nc-1))/nc),bh=nr>1?Math.max(56,Math.min(72,H*0.15)):Math.max(64,Math.min(90,H*0.2)),x0=W/2-(bw*nc+gap*(nc-1))/2,y0=nr>1?H*0.3:H*0.36,bhT=bh*nr+gap*(nr-1);clanUI.opts=[];
+  opts.forEach((o,i)=>{const r={x:x0+(i%nc)*(bw+gap),y:y0+Math.floor(i/nc)*(bh+gap),w:bw,h:bh,v:o.v};clanUI.opts.push(r);const on=o.v!=='?'&&o.v===myClan,pk=clanPick!==null&&o.v===clanPick,q=o.v==='?';
     rrect(r.x,r.y,r.w,r.h,12);ctx.fillStyle=pk?'rgba(255,224,102,0.22)':on?'rgba(120,180,255,0.3)':q?'rgba(255,90,170,0.08)':'rgba(255,255,255,0.05)';ctx.fill();ctx.strokeStyle=pk?'#ffe066':on?'#b8d4ff':q?'rgba(255,110,180,0.6)':'rgba(255,255,255,0.25)';ctx.lineWidth=on||pk?2.5:1.5;ctx.stroke();
-    if(q){txt('우리 학교가',r.x+r.w/2,r.y+r.h/2-14,Math.round(clamp(bw*0.12,12,17)),'#ff9ccf',900);txt('없어요',r.x+r.w/2,r.y+r.h/2+6,Math.round(clamp(bw*0.12,12,17)),'#ff9ccf',900);txt('학교 이름 보내기',r.x+r.w/2,r.y+r.h/2+26,Math.round(clamp(bw*0.07,9,11)),'rgba(255,180,220,0.75)',600);}
+    if(q){txt('우리 학교가',r.x+r.w/2,r.y+r.h*0.28,Math.round(clamp(bw*0.12,12,17)),'#ff9ccf',900);txt('없어요',r.x+r.w/2,r.y+r.h*0.56,Math.round(clamp(bw*0.12,12,17)),'#ff9ccf',900);txt('학교 이름 보내기',r.x+r.w/2,r.y+r.h*0.84,Math.round(clamp(bw*0.07,9,11)),'rgba(255,180,220,0.75)',600);}
     else{let f0=Math.round(clamp(bw*0.14,13,20));ctx.font=`900 ${f0}px ${FONT}`;const tw0=ctx.measureText(o.l).width;if(tw0>bw-14)f0=Math.max(10,Math.floor(f0*(bw-14)/tw0));txt(o.l,r.x+r.w/2,r.y+r.h/2-(on||pk?8:0),f0,on?'#fff':'rgba(255,255,255,0.85)',900);if(pk)txt('확정 대기',r.x+r.w/2,r.y+r.h/2+16,12,'#ffe066',800);else if(on)txt('현재 학교',r.x+r.w/2,r.y+r.h/2+16,12,'#b8d4ff',800);}});
   clanUI.ok=null;if(clanPick!==null){const bw2=Math.min(260,W*0.4),bh2=40,ok={x:W/2-bw2/2,y:H-bh2-14,w:bw2,h:bh2};clanUI.ok=ok;const pu=0.5+0.5*Math.sin(time*5);rrect(ok.x,ok.y,ok.w,ok.h,10);ctx.fillStyle=`rgba(255,224,102,${0.18+0.12*pu})`;ctx.fill();ctx.strokeStyle='#ffe066';ctx.lineWidth=2;ctx.stroke();txt((clanPick||'선택 안 함')+' 확정하기',W/2,ok.y+ok.h/2,15,'#fff',900);}
-  txt('목록에 없으면 \'우리 학교가 없어요\'를 눌러 학교 이름을 보내 주세요 · 많이 요청된 학교부터 추가해요',W/2,y0+bh+26,Math.round(clamp(H*0.03,11,13)),'rgba(255,180,220,0.8)',700);
-  if(clanMsg&&time<clanMsgT)txt(clanMsg,W/2,y0+bh+54,15,clanMsg.includes('실패')||clanMsg.includes('한 번')?'#ff8da6':'#8ff',800);}
+  txt('목록에 없으면 \'우리 학교가 없어요\'를 눌러 학교 이름을 보내 주세요 · 많이 요청된 학교부터 추가해요',W/2,y0+bhT+22,Math.round(clamp(H*0.03,11,13)),'rgba(255,180,220,0.8)',700);
+  if(clanMsg&&time<clanMsgT)txt(clanMsg,W/2,y0+bhT+46,15,clanMsg.includes('실패')||clanMsg.includes('한 번')?'#ff8da6':'#8ff',800);}
 function drawRenMsg(){if(time<renUntil)txt(renMsg,W/2,H-14,13,renMsg.includes('실패')?'#ff8da6':'#8ff',800);}
 const TIER_IMG=['king','kingslayer','grandmaster','master'].map(n=>{const m=new Image();m.src='img/tiers/'+n+'.webp';return m;});
 const TIER_OF=i=>i<1?0:i<3?1:i<5?2:i<7?3:-1; // 100명 미만 표: 킹1 킹슬2~3 그마4~5 마스터6~7 (형 11-28)
@@ -2025,7 +2025,7 @@ function drawRank(){
       txt(r.score>=0?String(i+1):'-',cx[0],y,15,'#fff',900);nmT(r.nick||'이름없음',r.pid,cx[1],y,15,r.nick?(r.me?'#b8d4ff':'#fff'):'rgba(255,255,255,0.4)');txt(r.score>=0?Number(r.score).toLocaleString():'-',cx[2],y,15,'#ffe066',800);});
     ctx.restore();if(maxS>0){const bh=Math.max(30,lh*lh/(L.length*rh)),by=lt+(lh-bh)*(rankScroll/maxS);ctx.fillStyle='rgba(255,255,255,0.25)';ctx.fillRect(W-7,by,3,bh);}
     return;}
-  if(rankTab===3){rankUI.clanRows=[];const top=66,rh=Math.max(30,Math.min(40,(H-top-60)/5)),cx=[W*0.12,W*0.22,W*0.55,W*0.82],hc='rgba(255,255,255,0.5)';
+  if(rankTab===3){rankUI.clanRows=[];const top=66,rh=Math.max(22,Math.min(40,(H-top-52)/(rankList.length+1))),cx=[W*0.12,W*0.22,W*0.55,W*0.82],hc='rgba(255,255,255,0.5)';
     txt('순위',cx[0],top+rh/2,12,hc,700);txt('학교',cx[1],top+rh/2,12,hc,700,'left');txt('인원',cx[2],top+rh/2,12,hc,700);txt('상위 5명 평균 점수',cx[3],top+rh/2,12,hc,700);
     rankList.forEach((o,i)=>{const y=top+rh*(i+1.5),mine=o.clan===myClan,_r=rankUI.clanRows.push({x:8,y:y-rh/2,w:W-16,h:rh,clan:o.clan}),c=i===0?'#ffe066':i===1?'#e0e8f0':i===2?'#e8a878':'#fff';if(mine){ctx.fillStyle='rgba(120,180,255,0.12)';ctx.fillRect(8,y-rh/2+2,W-16,rh-4);}
       txt(String(i+1),cx[0],y,17,c,900);txt(o.clan,cx[1],y,17,mine?'#b8d4ff':'#fff',900,'left');txt(o.n+'명',cx[2],y,16,'rgba(255,255,255,0.85)',800);txt(o.k?o.avg.toLocaleString()+(o.k<5?' ('+o.k+'명 기준)':''):'-',cx[3],y,16,'#ffe066',800);txt('›',W-22,y,18,'rgba(255,255,255,0.4)',900);});
