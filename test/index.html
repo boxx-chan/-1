@@ -155,7 +155,7 @@ let tut=null,tutForce=false,tutSkipR=null;
 let dly=null,echoes=[],dSt=null,dRes=null,dBoard=null,dBoardDay='',dTag='',dLoading=false;
 let spMet=[],spUltK=[];const spSky={a:0,t:9,x:0,y:0,st:[],neb:[]};
 let waves2=[],realDt=0,hitstop=0,trauma=0,ts=1,flashT=0,hurtFlash=0,overT=0,camX=AW/2,camY=AH/2,time=0,bannerT=0,bannerText='',strikeFlash=0;
-const VERSION='1127.116-t9';
+const VERSION='1127.116-t10';
 const WCOIN=60,RCOIN_N=3,RCOIN_MAX=600;const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};const rcLeft=()=>{const r=META.rd||{};return r.d===today()?Math.max(0,RCOIN_N-(r.n||0)):RCOIN_N;};let overBtns=null,quitRun=false,rcUsed=false;let hitSrc='',runT=0,endless=false,clearBonus=0,clrW=0,clrK=0;const BOSS_NAMES=['검은 파수꾼','붉은 포격수','심연의 파수꾼'];
 let ult=null,mines=[];const ultMax=()=>U.ultFast?75:100,ultN=()=>rush?4:U.ultMore?8:6;
 const SKINS=[{id:'flash',name:'섬광',price:0,col:'#bff8ff'},{id:'ghost',name:'잔상',price:500,col:'#8a6cff'},{id:'ink',name:'먹물',price:1200,col:'#e8e8ee'},
@@ -1974,10 +1974,10 @@ function thornRest(x,y,f,al){thornSword(x,y,thornRestA(f),92,al,Math.cos(f)<0);}
 function thornBusy(){return slashes.some(s=>!s.aura&&s.t<s.dur);}
 // 3타 (초안 영상 60프레임 기준): 렌즈 조준선 + 칼을 내려 뒤로 당김 → 찌르기(코등이 잔상 3겹) → 하얀 빛·속도선 → 칼은 기본 자세로 돌아가고 뻗은 칼 잔상이 서서히 사라짐
 function tWave(s,cen,a,L,pr){// 3타 검붉은 파동: 형 그림 조각(TDK.w*)을 타원 고리로 뿌려 퍼지게
-  const T0=0.03,DU=0.42;if(pr<T0||pr>T0+DU)return;const w=(pr-T0)/DU,e=1-Math.pow(1-w,3),fa=Math.min(1,w/0.08)*Math.pow(1-w,1.3),r=L*(0.05+0.25*e),[cx,cy]=cen,sd=(s.ws||1)%997;
+  const T0=0.03,DU=0.42;if(pr<T0||pr>T0+DU)return;const w=(pr-T0)/DU,e=1-Math.pow(1-w,3),fa=Math.min(1,w/0.08)*Math.pow(1-w,1.3),r=L*(0.065+0.33*e),[cx,cy]=cen,sd=(s.ws||1)%997;
   ctx.save();ctx.translate(cx,cy);ctx.rotate(a);
   {ctx.save();ctx.scale(0.45,1);const g=r*1.1,gr=ctx.createRadialGradient(0,0,0,0,0,g);gr.addColorStop(0,'rgba(10,0,3,0.75)');gr.addColorStop(0.55,'rgba(60,2,12,0.45)');gr.addColorStop(0.85,'rgba(150,10,32,0.35)');gr.addColorStop(1,'rgba(150,10,32,0)');ctx.globalAlpha=fa;ctx.fillStyle=gr;ctx.beginPath();ctx.arc(0,0,g,0,TAU);ctx.fill();ctx.restore();}
-  const N=28;for(let pass=0;pass<1;pass++)for(let i=0;i<N;i++){const h=Math.sin(sd*12.9+i*78.2)*43758.5,rr=h-Math.floor(h),th=i/N*TAU+rr*0.2+e*0.35*(i%2?1:-1),jr=r*(0.88+0.24*rr),px=Math.cos(th)*jr*0.45,py=Math.sin(th)*jr,I=(TB&&TB.wB&&TB.wB[i%4])||TDK['w'+(i%4)],sz=L*(0.045+0.045*rr)*(0.7+0.8*e);if(!I)continue;
+  const N=28;for(let pass=0;pass<1;pass++)for(let i=0;i<N;i++){const h=Math.sin(sd*12.9+i*78.2)*43758.5,rr=h-Math.floor(h),th=i/N*TAU+rr*0.2+e*0.35*(i%2?1:-1),jr=r*(0.88+0.24*rr),px=Math.cos(th)*jr*0.45,py=Math.sin(th)*jr,I=(TB&&TB.wB&&TB.wB[i%4])||TDK['w'+(i%4)],sz=L*(0.055+0.055*rr)*(0.7+0.8*e);if(!I)continue;
     ctx.save();ctx.translate(px,py);ctx.rotate(th+Math.PI/2+rr);ctx.globalAlpha=fa*0.92;ctx.drawImage(I,-sz,-sz,sz*2,sz*2);ctx.restore();}
   ctx.restore();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}
 function thornThrust(s,x,y,pr,wide){if(!TB)tBake();const L=s.range,a=s.a,c=Math.cos(a),sn=Math.sin(a),P=(d,o)=>[x+c*d-sn*o,y+sn*d+c*o],ra=thornRestA(a);
