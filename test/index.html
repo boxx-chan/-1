@@ -155,7 +155,7 @@ let tut=null,tutForce=false,tutSkipR=null;
 let dly=null,echoes=[],dSt=null,dRes=null,dBoard=null,dBoardDay='',dTag='',dLoading=false;
 let spMet=[],spUltK=[];const spSky={a:0,t:9,x:0,y:0,st:[],neb:[]};
 let waves2=[],realDt=0,hitstop=0,trauma=0,ts=1,flashT=0,hurtFlash=0,overT=0,camX=AW/2,camY=AH/2,time=0,bannerT=0,bannerText='',strikeFlash=0;
-const VERSION='1127.116-t12';
+const VERSION='1127.116-t13';
 const WCOIN=60,RCOIN_N=3,RCOIN_MAX=600;const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};const rcLeft=()=>{const r=META.rd||{};return r.d===today()?Math.max(0,RCOIN_N-(r.n||0)):RCOIN_N;};let overBtns=null,quitRun=false,rcUsed=false;let hitSrc='',runT=0,endless=false,clearBonus=0,clrW=0,clrK=0;const BOSS_NAMES=['검은 파수꾼','붉은 포격수','심연의 파수꾼'];
 let ult=null,mines=[];const ultMax=()=>U.ultFast?75:100,ultN=()=>rush?4:U.ultMore?8:6;
 const SKINS=[{id:'flash',name:'섬광',price:0,col:'#bff8ff'},{id:'ghost',name:'잔상',price:500,col:'#8a6cff'},{id:'ink',name:'먹물',price:1200,col:'#e8e8ee'},
@@ -2248,7 +2248,7 @@ let tapHit=false;const inR=(x,y,r)=>{const h=!!(r&&x>=r.x&&x<=r.x+r.w&&y>=r.y&&y
 let rankBtnR=null,shopBtnR=null,startBtnR=null,rushBtnR=null,hcBtnR=null,helpBtnR=null,gfxBtnR=null,helpPage=0,helpUI={back:null,tabs:[],next:null},shopUI={back:null,act:null,cards:[]};
 const pv={tab:'s',selT:'flash',sl:[],pt:[],wv:[],tr:[],dz:null,t:0,wait:0.3,step:0,sel:'flash',msg:'',msgT:0};
 const pvS=()=>pv.tab==='s'?pv.sel:META.eq,pvT=()=>pv.tab==='t'?pv.selT:(skinById(pvS()).set?pvS():META.eqT);
-const shopList=()=>SKINS.filter(k=>!k.set);
+const shopList=()=>SKINS.filter(k=>!k.set||k.id==='thorn');
 function pvReset(){pv.sl=[];pv.pt=[];pv.wv=[];pv.tr=[];pv.dz=null;pv.t=0;pv.wait=0.15;pv.step=0;}
 function openShop(){state='shop';pv.cat=(rpSale()&&!META.own.reaper)||skinById(META.eq).set?'L':'n';pv.li=Math.max(0,LEG.indexOf(META.eq));pv.selT=META.eqT;pv.sl=[];pv.pt=[];pv.wv=[];pv.tr=[];pv.dz=null;pv.t=0;pv.wait=0.3;pv.step=0;pv.sel=META.eq;pv.msgT=0;if(pv.cat==='L'){pv.tab='s';legSel();}}
 function updShop(dt){
@@ -2370,7 +2370,7 @@ function drawShop(){
   if(!T&&k.orig&&!own&&rpSale()&&!(pv.msgT>0)){const a1='◆ '+k.orig.toLocaleString(),a2='🔥 65% 파격 할인 · 12/5까지 D-'+rpDLeft();ctx.font=`700 13px ${FONT}`;const w1=ctx.measureText(a1).width;ctx.font=`900 14px ${FONT}`;const w2=ctx.measureText(a2).width,x0=px0+pw/2-(w1+12+w2)/2,yy=py0+20;strikeTxt(a1,x0+w1/2,yy,13,'rgba(255,255,255,0.55)');txt(a2,x0+w1+12+w2/2,yy,14,'#ff8da6',900);}
   if(!T&&k.id==='reaper')drawRpOwners(px0+pw/2,py0+40,pw-20);
   if(!T&&pv.sel==='sakura')txt('✿ 특수효과 적용 (처치 시 꽃잎)',px0+pw/2,py0+ph-16,13,'#ffb3d6',800);
-  if(!T&&k.set){txt(k.id==='spear'?'세트: 별빛 창 + 전용 트레일 · ★ 처치 시 별':'세트: 낫 + 전용 트레일 · ☠ 처치 시 해골',px0+pw/2,py0+ph-30,13,'#c9a8ff',800);txt('다른 베기·트레일 스킨과 함께 착용 불가',px0+pw/2,py0+ph-13,11,'rgba(201,168,255,0.7)',700);}
+  if(!T&&k.set){txt(k.id==='thorn'?'세트: 에덴의 가시 + 전용 트레일 · 장미 섬광':k.id==='spear'?'세트: 별빛 창 + 전용 트레일 · ★ 처치 시 별':'세트: 낫 + 전용 트레일 · ☠ 처치 시 해골',px0+pw/2,py0+ph-30,13,'#c9a8ff',800);txt('다른 베기·트레일 스킨과 함께 착용 불가',px0+pw/2,py0+ph-13,11,'rgba(201,168,255,0.7)',700);}
   if(pv.msgT>0){ctx.globalAlpha=Math.min(1,pv.msgT*3);txt(pv.msg,px0+pw/2,py0+20,14,'#fff',800);ctx.globalAlpha=1;}
   const LIST=shopList(),NC=LIST.length>6?4:3,gx0=W*0.45,gx1=W-14,gy0=top+36,gy1=H-14,gap=10,cw=(gx1-gx0-gap*(NC-1))/NC,ch=(gy1-gy0-gap)/2;shopUI.cards=[];
   LIST.forEach((sk,i)=>{const cx=gx0+(i%NC)*(cw+gap),cy=gy0+Math.floor(i/NC)*(ch+gap),r={x:cx,y:cy,w:cw,h:ch};shopUI.cards.push(r);
