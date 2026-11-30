@@ -153,9 +153,9 @@ let hc=0,hcQueue=[],hcSpawnT=0,hcCap=2,hcSpd=1,hcNew=false,hcEarn=0,hcSelUI={bac
 const RUSH_LEN=60,RCHAIN_KEEP=2.5,rMul=()=>1+0.25*Math.min(rChain,12);
 let tut=null,tutForce=false,tutSkipR=null;
 let dly=null,echoes=[],dSt=null,dRes=null,dBoard=null,dBoardDay='',dTag='',dLoading=false;
-let spMet=[],spUltK=[];const spSky={a:0,t:9,x:0,y:0,st:[],neb:[]};
+let spMet=[],spUltK=[],tkS=[];const TKS_L=0.9;const spSky={a:0,t:9,x:0,y:0,st:[],neb:[]};
 let waves2=[],realDt=0,hitstop=0,trauma=0,ts=1,flashT=0,hurtFlash=0,overT=0,camX=AW/2,camY=AH/2,time=0,bannerT=0,bannerText='',strikeFlash=0;
-const VERSION='1127.116-t13';
+const VERSION='1127.116-t14';
 const WCOIN=60,RCOIN_N=3,RCOIN_MAX=600;const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};const rcLeft=()=>{const r=META.rd||{};return r.d===today()?Math.max(0,RCOIN_N-(r.n||0)):RCOIN_N;};let overBtns=null,quitRun=false,rcUsed=false;let hitSrc='',runT=0,endless=false,clearBonus=0,clrW=0,clrK=0;const BOSS_NAMES=['검은 파수꾼','붉은 포격수','심연의 파수꾼'];
 let ult=null,mines=[];const ultMax=()=>U.ultFast?75:100,ultN=()=>rush?4:U.ultMore?8:6;
 const SKINS=[{id:'flash',name:'섬광',price:0,col:'#bff8ff'},{id:'ghost',name:'잔상',price:500,col:'#8a6cff'},{id:'ink',name:'먹물',price:1200,col:'#e8e8ee'},
@@ -352,7 +352,7 @@ function reset(){quitRun=false;tut=null;runReq=false;runId=null;runSeq++;runCoin
   ult=null;P={ult:0,hurtLock:0,chain:0,chainT:0,charge:1,flashCD:0,grace:0,pow:0,chainT:0,x:AW/2,y:AH/2,vx:0,vy:0,r:15,hp:100,maxHp:100,face:0,dashT:0,dashCD:0,dx:1,dy:0,inv:0,just:0,justUsed:true,atkCD:0,comboStep:0,comboWin:0,trail:[],wtr:[],wtT:0};
   mines=[];enemies=[];bullets=[];parts=[];slashes=[];texts=[];markers=[];lines=[];spMet=[];spUltK=[];
   runT=0;endless=false;clearTimeRec=null;bonusPick=0;wave=0;waveQueue=[];waveT=1.2;spawnT=0;score=0;combo=0;comboT=0;waveHurt=false;swingHit=false;maxCombo=0;kills=0;flashes=0;
-  hitstop=0;trauma=0;ts=1;flashT=0;spSky.a=0;hurtFlash=0;overT=0;camX=P.x;camY=P.y;bannerT=0;strikeFlash=0;
+  hitstop=0;trauma=0;ts=1;flashT=0;spSky.a=0;tkS=[];hurtFlash=0;overT=0;camX=P.x;camY=P.y;bannerT=0;strikeFlash=0;
   rushT=RUSH_LEN;rChain=0;rChainT=0;rMax=0;rushSpawnT=0.6;rushElite={};if(rush){wave=1;waveT=0;P.charge=MAX_CHARGE;}
   echoes=[];dRes=null;dTag='';if(dly){wave=5;waveT=0;owned={atk:4,flash:3,hp:1};for(let lv=1;lv<=4;lv++)applyTrack('atk',lv);for(let lv=1;lv<=3;lv++)applyTrack('flash',lv);P.maxHp=P.hp=60;owned.hp=0;applyU();P.charge=MAX_CHARGE;dSt={att:dAttempt(),hits:{},sp:false,spT:0.9,bt:0};}
   hcSpd=1;if(hc){const d=HC[hc];wave=d.w;waveT=0;hcQueue=hcBuild(hc);hcSpawnT=0.8;hcCap=d.cap;hcSpd=d.spd;owned={atk:3,flash:3};for(let lv=1;lv<=3;lv++){applyTrack('atk',lv);applyTrack('flash',lv);}applyU();}
@@ -828,7 +828,7 @@ function updatePlayer(dt){
     p.dashT=0.15;p.dashCD=DASH_CD;p.just=0.2;p.justUsed=false;
     SFX.dash();vib(8);tryJust();
   }
-  if(p.dashT>0){p.dashT-=dt;p.vx=p.dx*1050;p.vy=p.dy*1050;p.trail.push({x:p.x,y:p.y,t:0,a:Math.atan2(p.dy,p.dx)});emitDash(META.eqT,p.x,p.y,Math.atan2(p.dy,p.dx));
+  if(p.dashT>0){p.dashT-=dt;p.vx=p.dx*1050;p.vy=p.dy*1050;p.trail.push({x:p.x,y:p.y,t:0,a:Math.atan2(p.dy,p.dx)});if(META.eqT==='thorn'){if(tkS.length>60)tkS.shift();tkS.push({x:p.x,y:p.y,a:Math.atan2(p.dy,p.dx),t:0,v:Math.random()*4|0,f:Math.random()<0.5?-1:1});}emitDash(META.eqT,p.x,p.y,Math.atan2(p.dy,p.dx));
     if(p.dashT<=0){p.vx*=0.25;p.vy*=0.25;}}
   else{
     if(inp.atk>0&&p.atkCD<=0){inp.atk=0;if(flashT>0)flashStrike();else swing();}
@@ -837,7 +837,7 @@ function updatePlayer(dt){
   }
   if(p.just>0&&!p.justUsed)tryJust();
   p.x=clamp(p.x+p.vx*dt,p.r,AW-p.r);p.y=clamp(p.y+p.vy*dt,p.r,AH-p.r);
-  for(const tr of p.trail)tr.t+=dt;p.trail=p.trail.filter(tr=>tr.t<TRL);
+  for(const tr of p.trail)tr.t+=dt;p.trail=p.trail.filter(tr=>tr.t<TRL);if(tkS.length){for(const q of tkS)q.t+=dt;tkS=tkS.filter(q=>q.t<TKS_L);}
   for(const q of p.wtr)q.t+=dt;p.wtr=p.wtr.filter(q=>q.t<0.28);
   if(META.eqT!=='none'&&p.dashT<=0&&Math.hypot(p.vx,p.vy)>90){p.wtT-=dt;if(p.wtT<=0){p.wtT=0.045;const a=Math.atan2(p.vy,p.vx);p.wtr.push({x:p.x-Math.cos(a)*p.r*0.6,y:p.y-Math.sin(a)*p.r*0.6,t:0});if(Math.random()<0.3)emitDash(META.eqT,p.x-Math.cos(a)*p.r,p.y-Math.sin(a)*p.r,a);}}
 }
@@ -1263,9 +1263,10 @@ function emitDash(sk,x,y,a){const bx=-Math.cos(a),by=-Math.sin(a),px=-by,py=bx;
 const WT_COL={thorn:'#b0182e',spear:'#9eeaff',reaper:'#8a5cff',flash:'#5ff4ff',ghost:'#9a6cff',ink:'#d8d8e2',bolt:'#fff07a',fire:'#ff7a30',sakura:'#ff9ccc'};
 function drawWalkTrail(tr,sk,r){if(!tr.length||sk==='none')return;ctx.fillStyle=WT_COL[sk]||'#5ff';
   for(const q of tr){const a=1-q.t/0.28;ctx.globalAlpha=a*0.26;ctx.beginPath();ctx.arc(q.x,q.y,r*(0.3+0.4*a),0,TAU);ctx.fill();}ctx.globalAlpha=1;}
-function tkDashDraw(tr,r){// 에덴 대시: 검 기운 조각(TB.wB) 소용돌이를 궤적 따라 찍음, 점당 drawImage 1번
-  if(!tr.length)return;const W=(TB&&TB.wB)||[TDK.w0,TDK.w1,TDK.w2,TDK.w3];if(!W[0])return;
-  for(let i=0;i<tr.length;i++){const q=tr[i],a=1-q.t/TRL;if(a<=0)continue;const I=W[i%4]||W[0],sz=r*(1.5+1.6*(1-a))*(i%3?1:1.3);ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.a+i*1.7+q.t*4);ctx.globalAlpha=Math.min(1,a*1.1);ctx.drawImage(I,-sz,-sz,sz*2,sz*2);ctx.restore();}
+function tkDashDraw(tr,r){// 에덴 대시: 지나간 자리에 검 기운 조각(TB.wB)을 찍어두고 그 자리에서 서서히 사라짐 (점당 drawImage 1번)
+  const W=(TB&&TB.wB)||[TDK.w0,TDK.w1,TDK.w2,TDK.w3];if(!W[0])return;const pvm=tr===pv.tr,L=pvm?TRL:TKS_L,list=pvm?tr:tkS;
+  for(let i=0;i<list.length;i++){const q=list[i],e=q.t/L,a=1-e;if(a<=0)continue;const I=W[pvm?i%4:q.v]||W[0],sl=r*(1.6+0.25*e),sw=r*(0.85+0.2*e);
+    ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.a);ctx.scale(1,pvm?1:q.f);ctx.globalAlpha=Math.min(1,Math.pow(a,1.3)*1.05);ctx.drawImage(I,-sl,-sw,sl*2,sw*2);ctx.restore();}
   ctx.globalAlpha=1;}
 function roseChar(p){// 에덴 슬로우모션: 캐릭터가 검은 장미로 (뒤에 검붉은 기운 2겹 회전)
   const W=(TB&&TB.wB)||[TDK.w0,TDK.w1],I=TDK.ed,R=p.r,pu=1+0.05*Math.sin(time*9);
