@@ -155,7 +155,7 @@ let tut=null,tutForce=false,tutSkipR=null;
 let dly=null,echoes=[],dSt=null,dRes=null,dBoard=null,dBoardDay='',dTag='',dLoading=false;
 let spMet=[],spUltK=[];const spSky={a:0,t:9,x:0,y:0,st:[],neb:[]};
 let waves2=[],realDt=0,hitstop=0,trauma=0,ts=1,flashT=0,hurtFlash=0,overT=0,camX=AW/2,camY=AH/2,time=0,bannerT=0,bannerText='',strikeFlash=0;
-const VERSION='1127.116-t7';
+const VERSION='1127.116-t8';
 const WCOIN=60,RCOIN_N=3,RCOIN_MAX=600;const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};const rcLeft=()=>{const r=META.rd||{};return r.d===today()?Math.max(0,RCOIN_N-(r.n||0)):RCOIN_N;};let overBtns=null,quitRun=false,rcUsed=false;let hitSrc='',runT=0,endless=false,clearBonus=0,clrW=0,clrK=0;const BOSS_NAMES=['검은 파수꾼','붉은 포격수','심연의 파수꾼'];
 let ult=null,mines=[];const ultMax=()=>U.ultFast?75:100,ultN=()=>rush?4:U.ultMore?8:6;
 const SKINS=[{id:'flash',name:'섬광',price:0,col:'#bff8ff'},{id:'ghost',name:'잔상',price:500,col:'#8a6cff'},{id:'ink',name:'먹물',price:1200,col:'#e8e8ee'},
@@ -2063,16 +2063,21 @@ function drawWaveList(list,sk){
 }
 
 // ---- 펄: 섬광 슬로우 모션 동안 배경이 밤하늘로 (형 ref slowmo_effect_v5.mp4, 11-30)
-function spSkyGo(x,y){spSky.t=0;spSky.x=x;spSky.y=y;const st=[];for(let i=0;i<210;i++){const r=Math.random();st.push({x:Math.random(),y:Math.random(),s:r<0.08?rnd(2.6,4):r<0.38?rnd(1.3,2.2):rnd(0.5,1.1),c:Math.random()<0.18?'#c9a8ff':Math.random()<0.4?'#9fe6ff':'#ffffff',ph:rnd(0,TAU),sp:rnd(2,6),dl:rnd(0,0.35),vx:rnd(-4,4),vy:rnd(-10,-2)});}spSky.st=st;spSky.neb=[0,1,2,3,4].map(i=>({x:rnd(0,1),r:rnd(0.25,0.45),h:rnd(0.75,1.0)}));}
+function spSkyGo(x,y){spSky.t=0;spSky.x=x;spSky.y=y;const st=[];for(let i=0;i<210;i++){const r=Math.random();st.push({x:Math.random(),y:Math.random(),s:r<0.08?rnd(2.6,4):r<0.38?rnd(1.3,2.2):rnd(0.5,1.1),c:Math.random()<0.18?'#c9a8ff':Math.random()<0.4?'#9fe6ff':'#ffffff',ph:rnd(0,TAU),sp:rnd(2,6),dl:rnd(0,0.35),vx:rnd(-4,4),vy:rnd(-10,-2)});}
+  // 성능: 성운 + 작은 별은 한 장에 미리 그려 두고(1회), 큰 별·중간 별만 매 프레임 반짝임
+  const cw=Math.max(1,Math.round(W)),ch=Math.max(1,Math.round(H));let c=spSky.c;if(!c||c.width!==cw||c.height!==ch){c=document.createElement('canvas');c.width=cw;c.height=ch;spSky.c=c;}const g=c.getContext('2d');g.clearRect(0,0,cw,ch);
+  for(let i=0;i<5;i++){const cx=rnd(0,1)*W,cy=H*rnd(0.75,1)+H*0.25,R=W*rnd(0.25,0.45),gr=g.createRadialGradient(cx,cy,0,cx,cy,R);gr.addColorStop(0,'rgba(40,130,230,0.32)');gr.addColorStop(0.5,'rgba(30,80,190,0.14)');gr.addColorStop(1,'rgba(20,40,120,0)');g.fillStyle=gr;g.fillRect(cx-R,cy-R,R*2,R*2);}
+  {const gr=g.createLinearGradient(0,H*0.45,0,H);gr.addColorStop(0,'rgba(20,60,140,0)');gr.addColorStop(1,'rgba(30,110,210,0.3)');g.fillStyle=gr;g.fillRect(0,H*0.45,W,H*0.55);}
+  for(const q of st)if(q.s<1.2){g.globalAlpha=0.75;g.fillStyle=q.c;g.beginPath();g.arc(q.x*W,q.y*H,q.s*0.6,0,TAU);g.fill();}g.globalAlpha=1;
+  spSky.st=st.filter(q=>q.s>=1.2);}
 function spSkyTick(rdt){spSky.t+=rdt;spSky.a=flashT>0&&pearlStarOn()?Math.min(1,spSky.a+rdt*6):Math.max(0,spSky.a-rdt*3);}
 function spSkyDraw(){const A=spSky.a,T=spSky.t;ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);
-  // 아래쪽 푸른 성운 + 가장자리
-  for(const n of spSky.neb){const cx=n.x*W,cy=H*n.h+H*0.25,R=W*n.r,g=ctx.createRadialGradient(cx,cy,0,cx,cy,R);g.addColorStop(0,`rgba(40,130,230,${0.32*A})`);g.addColorStop(0.5,`rgba(30,80,190,${0.14*A})`);g.addColorStop(1,'rgba(20,40,120,0)');ctx.fillStyle=g;ctx.fillRect(cx-R,cy-R,R*2,R*2);}
-  {const g=ctx.createLinearGradient(0,H*0.45,0,H);g.addColorStop(0,'rgba(20,60,140,0)');g.addColorStop(1,`rgba(30,110,210,${0.3*A})`);ctx.fillStyle=g;ctx.fillRect(0,H*0.45,W,H*0.55);}
-  // 별
-  for(const q of spSky.st){const f=Math.min(1,Math.max(0,(T-q.dl)/0.25));if(f<=0)continue;const tw=0.55+0.45*Math.sin(T*q.sp+q.ph),al=A*f*tw,x=q.x*W+q.vx*T,y=q.y*H+q.vy*T;
-    ctx.globalAlpha=al;ctx.fillStyle=q.c;if(q.s>2.5){const L=q.s*2.4*(0.7+0.3*tw);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=al*0.35;ctx.beginPath();ctx.arc(x,y,q.s*1.6,0,TAU);ctx.fill();ctx.globalAlpha=al;ctx.strokeStyle=q.c;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x-L,y);ctx.lineTo(x+L,y);ctx.moveTo(x,y-L);ctx.lineTo(x,y+L);ctx.stroke();ctx.beginPath();ctx.arc(x,y,q.s*0.55,0,TAU);ctx.fill();ctx.globalCompositeOperation='source-over';}
-    else{ctx.beginPath();ctx.arc(x,y,q.s*0.6,0,TAU);ctx.fill();}}
+  if(spSky.c){ctx.globalAlpha=A*Math.min(1,T/0.3);ctx.drawImage(spSky.c,0,0,W,H);}
+  // 반짝이는 별 (성능: 중간 별은 색×밝기 4단계로 묶어 한 번에 채움)
+  const B={};for(const q of spSky.st){const f=Math.min(1,Math.max(0,(T-q.dl)/0.25));if(f<=0)continue;const tw=0.55+0.45*Math.sin(T*q.sp+q.ph),al=A*f*tw,x=q.x*W+q.vx*T,y=q.y*H+q.vy*T;
+    if(q.s<=2.5){const k=q.c+'|'+Math.min(3,al*4|0);(B[k]||(B[k]=[])).push(x,y,q.s*0.6);continue;}
+    const L=q.s*2.4*(0.7+0.3*tw);ctx.fillStyle=q.c;ctx.globalAlpha=al*0.35;ctx.beginPath();ctx.arc(x,y,q.s*1.6,0,TAU);ctx.fill();ctx.globalAlpha=al;ctx.strokeStyle=q.c;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x-L,y);ctx.lineTo(x+L,y);ctx.moveTo(x,y-L);ctx.lineTo(x,y+L);ctx.stroke();ctx.beginPath();ctx.arc(x,y,q.s*0.55,0,TAU);ctx.fill();}
+  for(const k in B){const [c,lv]=k.split('|'),a=B[k];ctx.globalAlpha=(+lv+0.5)/4;ctx.fillStyle=c;ctx.beginPath();for(let i=0;i<a.length;i+=3){ctx.moveTo(a[i]+a[i+2],a[i+1]);ctx.arc(a[i],a[i+1],a[i+2],0,TAU);}ctx.fill();}
   ctx.globalAlpha=1;ctx.restore();
   // 섬광 순간 퍼지는 빛의 고리 (월드 좌표, 플레이어 위치)
   if(T<0.6){const u=T/0.6,e=1-Math.pow(1-u,3);for(let j=0;j<2;j++){const R=(60+260*e)*(j?0.55:1),al=(1-u)*(j?0.5:0.8);for(const [w,k] of [[10,0.12],[4,0.3],[1.6,1]]){ctx.strokeStyle=`rgba(170,230,255,${al*k})`;ctx.lineWidth=w;ctx.beginPath();ctx.arc(spSky.x,spSky.y,R,0,TAU);ctx.stroke();}}}}
