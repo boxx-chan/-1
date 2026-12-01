@@ -142,7 +142,7 @@ let tut=null,tutForce=false,tutSkipR=null;
 let dly=null,echoes=[],dSt=null,dRes=null,dBoard=null,dBoardDay='',dTag='',dLoading=false;
 let spMet=[],spUltK=[];
 let waves2=[],realDt=0,hitstop=0,trauma=0,ts=1,flashT=0,hurtFlash=0,overT=0,camX=AW/2,camY=AH/2,time=0,bannerT=0,bannerText='',strikeFlash=0;
-const VERSION='1127.132';
+const VERSION='1127.133';
 const WCOIN=60,RCOIN_N=3,RCOIN_MAX=600;const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};const rcLeft=()=>{const r=META.rd||{};return r.d===today()?Math.max(0,RCOIN_N-(r.n||0)):RCOIN_N;};let overBtns=null,quitRun=false,rcUsed=false;let hitSrc='',runT=0,endless=false,clearBonus=0,clrW=0,clrK=0;const BOSS_NAMES=['검은 파수꾼','붉은 포격수','심연의 파수꾼'];
 let ult=null,mines=[];const ultMax=()=>U.ultFast?75:100,ultN=()=>rush?4:U.ultMore?8:6;
 const SKINS=[{id:'flash',name:'섬광',price:0,col:'#bff8ff'},{id:'ghost',name:'잔상',price:500,col:'#8a6cff'},{id:'ink',name:'먹물',price:1200,col:'#e8e8ee'},
@@ -255,7 +255,7 @@ function cleanNick(v){return String(v||'').replace(/[\u0000-\u001f\u007f<>]/g,''
 function rankHdr(){const h={'apikey':RANK.key,'Content-Type':'application/json'};if(!RANK.key.startsWith('sb_'))h.Authorization='Bearer '+RANK.key;return h;}
 let runId=null,runReq=false,runSeq=0,runCoins=0,walletOk=false,walletBusy=null,buyBusy=false,pendCodes=[];
 function wRpc(fn,b){return fetch(RANK.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:rankHdr(),body:JSON.stringify(b),cache:'no-store'}).then(x=>x.ok?x.json():null).catch(()=>null);}
-function walletApply(w){if(!w||w.coins===undefined)return;META.coins=Math.max(0,+w.coins||0);META.own=Object.assign({flash:1},w.own||{});META.ownT=Object.assign({},w.ownT||{});if(!ownS(META.eq))META.eq='flash';if(META.eq==='reaper')META.eqT='reaper';else if(META.eqT!=='none'&&(!META.ownT[META.eqT]||META.eqT==='reaper'))META.eqT='none';saveMeta();}
+function walletApply(w){if(!w||w.coins===undefined)return;META.coins=Math.max(0,+w.coins||0);META.own=Object.assign({flash:1},w.own||{});META.ownT=Object.assign({},w.ownT||{});if(!ownS(META.eq))META.eq='flash';if(skinById(META.eq).set)META.eqT=META.eq;else if(META.eqT!=='none'&&(!META.ownT[META.eqT]||skinById(META.eqT).set))META.eqT='none';saveMeta();}
 function walletSync(){if(!rankOn()||!ptok)return Promise.resolve(false);if(walletBusy)return walletBusy;walletBusy=wRpc('wallet_sync',{p_tok:ptok,p_coins:Math.round(+META.coins||0),p_own:META.own||{},p_own_t:META.ownT||{}}).then(w=>{walletBusy=null;if(w&&w.coins!==undefined){walletApply(w);walletOk=true;}return walletOk;});return walletBusy;}
 const COMP={'87be4004b83e02f7ed5c737532e7a4c49197a4c84a5bca2d6b0cd4204c66817f':{k:'c1129',t:'11/28 구글 로그인 오류로 사라진 스킨을 복구했어요.<br><b>번개 베기 · 번개 트레일</b> 복구<br>사과의 뜻으로 <b>화염 베기 + 5,000 코인</b>을 더 넣었어요.<br><span style="opacity:.7;font-size:12px">상점에서 장착할 수 있어요.</span>'}};
 function compNotice(){const c=pid&&COMP[pid];if(!c||lsg('flash_comp')===c.k)return;const b=document.getElementById('compBox');if(!b)return;document.getElementById('compTx').innerHTML=c.t;b.style.display='flex';document.getElementById('compOk').onclick=()=>{b.style.display='none';lss('flash_comp',c.k);};}
