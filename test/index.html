@@ -155,7 +155,7 @@ let tut=null,tutForce=false,tutSkipR=null;
 let dly=null,echoes=[],dSt=null,dRes=null,dBoard=null,dBoardDay='',dTag='',dLoading=false;
 let spMet=[],spUltK=[],tkS=[],wkS=[];const TKS_L=0.9,WKS_L=0.6;const spSky={a:0,t:9,x:0,y:0,st:[],neb:[]};
 let waves2=[],realDt=0,hitstop=0,trauma=0,ts=1,flashT=0,hurtFlash=0,overT=0,camX=AW/2,camY=AH/2,time=0,bannerT=0,bannerText='',strikeFlash=0;
-const VERSION='1127.116-t23';
+const VERSION='1127.116-t24';
 const WCOIN=60,RCOIN_N=3,RCOIN_MAX=600;const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};const rcLeft=()=>{const r=META.rd||{};return r.d===today()?Math.max(0,RCOIN_N-(r.n||0)):RCOIN_N;};let overBtns=null,quitRun=false,rcUsed=false;let hitSrc='',runT=0,endless=false,clearBonus=0,clrW=0,clrK=0;const BOSS_NAMES=['검은 파수꾼','붉은 포격수','심연의 파수꾼'];
 let ult=null,mines=[];const ultMax=()=>U.ultFast?75:100,ultN=()=>rush?4:U.ultMore?8:6;
 const SKINS=[{id:'flash',name:'섬광',price:0,col:'#bff8ff'},{id:'ghost',name:'잔상',price:500,col:'#8a6cff'},{id:'ink',name:'먹물',price:1200,col:'#e8e8ee'},
@@ -268,7 +268,7 @@ function cleanNick(v){return String(v||'').replace(/[\u0000-\u001f\u007f<>]/g,''
 function rankHdr(){const h={'apikey':RANK.key,'Content-Type':'application/json'};if(!RANK.key.startsWith('sb_'))h.Authorization='Bearer '+RANK.key;return h;}
 let runId=null,runReq=false,runSeq=0,runCoins=0,walletOk=false,walletBusy=null,buyBusy=false,pendCodes=[];
 function wRpc(fn,b){return fetch(RANK.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:rankHdr(),body:JSON.stringify(b),cache:'no-store'}).then(x=>x.ok?x.json():null).catch(()=>null);}
-function walletApply(w){if(!w||w.coins===undefined)return;META.coins=Math.max(0,+w.coins||0);META.own=Object.assign({flash:1},w.own||{});META.ownT=Object.assign({},w.ownT||{});if(!ownS(META.eq))META.eq='flash';if(META.eq==='reaper')META.eqT='reaper';else if(META.eqT!=='none'&&(!META.ownT[META.eqT]||META.eqT==='reaper'))META.eqT='none';saveMeta();}
+function walletApply(w){if(!w||w.coins===undefined)return;META.coins=Math.max(0,+w.coins||0);META.own=Object.assign({flash:1},w.own||{});META.ownT=Object.assign({},w.ownT||{});if(!ownS(META.eq))META.eq='flash';if(META.eq==='reaper')META.eqT='reaper';else if(skinById(META.eq).set&&ownS(META.eq))META.eqT=META.eq;else if(META.eqT!=='none'&&(!META.ownT[META.eqT]||META.eqT==='reaper'))META.eqT='none';saveMeta();}
 function walletSync(){if(!rankOn()||!ptok)return Promise.resolve(false);if(walletBusy)return walletBusy;walletBusy=wRpc('wallet_sync',{p_tok:ptok,p_coins:Math.round(+META.coins||0),p_own:META.own||{},p_own_t:META.ownT||{}}).then(w=>{walletBusy=null;if(w&&w.coins!==undefined){walletApply(w);walletOk=true;}return walletOk;});return walletBusy;}
 function walletBoot(){if(!rankOn()||!ptok)return;const old=lsg('flash_oldtok');(old&&old!==ptok?wRpc('wallet_merge',{p_old:old,p_new:ptok}).then(r=>{if(r)lss('flash_oldtok',null);}):Promise.resolve()).then(()=>walletSync()).then(ok=>{if(!ok)return;claimRewards();const cs=pendCodes.splice(0);for(const c of cs)redeemCode(c[0],c[1]);});}
 function redeemCode(code,msg){if(!walletOk){pendCodes.push([code,msg]);return;}wRpc('redeem_code',{p_tok:ptok,p_code:code}).then(r=>{if(r&&r.ok){walletApply(r);renMsg=msg;renUntil=time+5;}else if(r&&r.err==='no_wallet'){walletOk=false;pendCodes.push([code,msg]);walletBoot();}});}
