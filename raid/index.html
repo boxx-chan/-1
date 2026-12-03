@@ -140,13 +140,13 @@ let hc=0,hcQueue=[],hcSpawnT=0,hcCap=2,hcSpd=1,hcNew=false,hcEarn=0,hcSelUI={bac
 const RUSH_LEN=60,RCHAIN_KEEP=2.5,rMul=()=>1+0.25*Math.min(rChain,12);
 let tut=null,tutForce=false,tutSkipR=null;
 let dly=null,echoes=[],dSt=null,dRes=null,dBoard=null,dBoardDay='',dTag='',dLoading=false;
-let spMet=[],spUltK=[];
+let spMet=[],spUltK=[];const spSky={a:0,t:9,x:0,y:0,st:[],neb:[]};
 let waves2=[],realDt=0,hitstop=0,trauma=0,ts=1,flashT=0,hurtFlash=0,overT=0,camX=AW/2,camY=AH/2,time=0,bannerT=0,bannerText='',strikeFlash=0;
-const VERSION='1127.133';
+const VERSION='1127.134';
 const WCOIN=60,RCOIN_N=3,RCOIN_MAX=600;const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};const rcLeft=()=>{const r=META.rd||{};return r.d===today()?Math.max(0,RCOIN_N-(r.n||0)):RCOIN_N;};let overBtns=null,quitRun=false,rcUsed=false;let hitSrc='',runT=0,endless=false,clearBonus=0,clrW=0,clrK=0;const BOSS_NAMES=['검은 파수꾼','붉은 포격수','심연의 파수꾼'];
 let ult=null,mines=[];const ultMax=()=>U.ultFast?75:100,ultN=()=>rush?4:U.ultMore?8:6;
 const SKINS=[{id:'flash',name:'섬광',price:0,col:'#bff8ff'},{id:'ghost',name:'잔상',price:500,col:'#8a6cff'},{id:'ink',name:'먹물',price:1200,col:'#e8e8ee'},
-  {id:'bolt',name:'번개',price:2500,col:'#fff07a'},{id:'fire',name:'화염',price:4000,col:'#ff8a3d'},{id:'sakura',name:'벚꽃',price:8000,col:'#ffb3d6'},{id:'reaper',name:'사신',get price(){return rpSale()?35000:100000},orig:100000,col:'#9b6bff',set:true},{id:'spear',name:'펄',price:50000,col:'#9eeaff',set:true}];
+  {id:'bolt',name:'번개',price:2500,col:'#fff07a'},{id:'fire',name:'화염',price:4000,col:'#ff8a3d'},{id:'sakura',name:'벚꽃',price:8000,col:'#ffb3d6'},{id:'reaper',name:'사신',get price(){return rpSale()?35000:100000},orig:100000,col:'#9b6bff',set:true},{id:'spear',name:'Pearl',price:150000,col:'#9eeaff',set:true}];
 let META={coins:0,own:{flash:1},eq:'flash',ownT:{},eqT:'none',tv:1},lastEarn=0;
 function rpDLeft(){const t=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);return Math.max(0,Math.round((Date.parse('2026-12-05')-Date.parse(t))/864e5));}
 function saleTag(x,y,txt0,sz){const pu=1+0.08*Math.sin(time*6);ctx.save();ctx.translate(x,y);ctx.scale(pu,pu);ctx.font=`900 ${sz}px ${FONT}`;const w=ctx.measureText(txt0).width+12;rrect(-w/2,-sz*0.75,w,sz*1.5,6);ctx.fillStyle='#ff3d6e';ctx.shadowColor='#ff3d6e';ctx.shadowBlur=10;ctx.fill();ctx.shadowBlur=0;txt(txt0,0,0,sz,'#fff',900);ctx.restore();}
@@ -340,7 +340,7 @@ function applyU(){DASH_CD=rush?0.48:0.95-U.dashRed;COMBO_WIN=1.2+U.comboAdd;POW_
 function reset(){quitRun=false;tut=null;runReq=false;runId=null;runSeq++;runCoins=0;
   U={slash:1,thrust:1,strike:1,range:1,powDur:0,powMul:0,dashRed:0,comboAdd:0,wave:false,chain:false,shock:false,vamp:false,waveBig:false,ultFast:false,ultMore:false,ultFin:false,bigDmg:false};owned={};applyU();pickNext=false;waves2=[];
   ult=null;P={ult:0,hurtLock:0,chain:0,chainT:0,charge:1,flashCD:0,grace:0,pow:0,chainT:0,x:AW/2,y:AH/2,vx:0,vy:0,r:15,hp:100,maxHp:100,face:0,dashT:0,dashCD:0,dx:1,dy:0,inv:0,just:0,justUsed:true,atkCD:0,comboStep:0,comboWin:0,trail:[],wtr:[],wtT:0};
-  mines=[];enemies=[];bullets=[];parts=[];slashes=[];texts=[];markers=[];lines=[];spMet=[];spUltK=[];
+  mines=[];enemies=[];bullets=[];parts=[];slashes=[];texts=[];markers=[];lines=[];spMet=[];spUltK=[];spSky.a=0;
   runT=0;endless=false;clearTimeRec=null;bonusPick=0;wave=0;waveQueue=[];waveT=1.2;spawnT=0;score=0;combo=0;comboT=0;waveHurt=false;swingHit=false;maxCombo=0;kills=0;flashes=0;
   hitstop=0;trauma=0;ts=1;flashT=0;hurtFlash=0;overT=0;camX=P.x;camY=P.y;bannerT=0;strikeFlash=0;
   rushT=RUSH_LEN;rChain=0;rChainT=0;rMax=0;rushSpawnT=0.6;rushElite={};if(rush){wave=1;waveT=0;P.charge=MAX_CHARGE;}
@@ -547,7 +547,7 @@ function tryJust(){
 function triggerFlash(sx,sy){
   const p=P;
   if(p.charge<1){p.justUsed=true;addText(p.x,p.y-36,'회피!','#cff',16,0.6);sparks(sx,sy,Math.atan2(p.y-sy,p.x-sx),6,'#cff',300);SFX.tink();vib(12);return true;}
-  p.charge-=1;p.justUsed=true;flashT=FLASH_DUR;inp.dash=0;p.inv=Math.max(p.inv,1.0);p.dashCD=0;flashes++;
+  p.charge-=1;p.justUsed=true;flashT=FLASH_DUR;if(pearlStarOn())spSkyGo(p.x,p.y);inp.dash=0;p.inv=Math.max(p.inv,1.0);p.dashCD=0;flashes++;
   addText(p.x,p.y-40,'섬광!','#8ff',24,0.9);
   SFX.flash();vib([15,25,15]);
   ring(p.x,p.y,10,140,'#9ff',0.5,4);ring(sx,sy,5,60,'#fff',0.35,2);
@@ -1060,6 +1060,7 @@ function updateFx(dt){
 }
 function update(rdt){
   runT+=rdt;if(!runReq&&!tut){runReq=true;startRunTok();}
+  if(spSky.a>0||flashT>0)spSkyTick(rdt);
   if(flashT>0){flashT-=rdt;ts=0.15;if(flashT<=0){ts=1;P.grace=GRACE;}}
   else ts=1;
   if(ult)ts=0.08;
@@ -1777,6 +1778,24 @@ function drawWaveList(list,sk){
 // ---- 펄: 섬광·난무 때 별로 변해 돌진 (형 ref: shooting star, 2026-11-27)
 const SD_T=0.06;// 0.13→0.06 (형 11-30: 섬광이 늦게 써지는 느낌)
 function pearlStarOn(){return META.eq==='spear';}
+function spSkyGo(x,y){spSky.t=0;spSky.x=x;spSky.y=y;const st=[];for(let i=0;i<210;i++){const r=Math.random();st.push({x:Math.random(),y:Math.random(),s:r<0.08?rnd(2.6,4):r<0.38?rnd(1.3,2.2):rnd(0.5,1.1),c:Math.random()<0.18?'#c9a8ff':Math.random()<0.4?'#9fe6ff':'#ffffff',ph:rnd(0,TAU),sp:rnd(2,6),dl:rnd(0,0.35),vx:rnd(-4,4),vy:rnd(-10,-2)});}
+  // 성능: 성운 + 작은 별은 한 장에 미리 그려 두고(1회), 큰 별·중간 별만 매 프레임 반짝임
+  const cw=Math.max(1,Math.round(W)),ch=Math.max(1,Math.round(H));let c=spSky.c;if(!c||c.width!==cw||c.height!==ch){c=document.createElement('canvas');c.width=cw;c.height=ch;spSky.c=c;}const g=c.getContext('2d');g.clearRect(0,0,cw,ch);
+  for(let i=0;i<5;i++){const cx=rnd(0,1)*W,cy=H*rnd(0.75,1)+H*0.25,R=W*rnd(0.25,0.45),gr=g.createRadialGradient(cx,cy,0,cx,cy,R);gr.addColorStop(0,'rgba(40,130,230,0.32)');gr.addColorStop(0.5,'rgba(30,80,190,0.14)');gr.addColorStop(1,'rgba(20,40,120,0)');g.fillStyle=gr;g.fillRect(cx-R,cy-R,R*2,R*2);}
+  {const gr=g.createLinearGradient(0,H*0.45,0,H);gr.addColorStop(0,'rgba(20,60,140,0)');gr.addColorStop(1,'rgba(30,110,210,0.3)');g.fillStyle=gr;g.fillRect(0,H*0.45,W,H*0.55);}
+  for(const q of st)if(q.s<1.2){g.globalAlpha=0.75;g.fillStyle=q.c;g.beginPath();g.arc(q.x*W,q.y*H,q.s*0.6,0,TAU);g.fill();}g.globalAlpha=1;
+  spSky.st=st.filter(q=>q.s>=1.2);}
+function spSkyTick(rdt){spSky.t+=rdt;spSky.a=flashT>0&&pearlStarOn()?Math.min(1,spSky.a+rdt*6):Math.max(0,spSky.a-rdt*3);}
+function spSkyDraw(){const A=spSky.a,T=spSky.t;ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);
+  if(spSky.c){ctx.globalAlpha=A*Math.min(1,T/0.3);ctx.drawImage(spSky.c,0,0,W,H);}
+  // 반짝이는 별 (성능: 중간 별은 색×밝기 4단계로 묶어 한 번에 채움)
+  const B={};for(const q of spSky.st){const f=Math.min(1,Math.max(0,(T-q.dl)/0.25));if(f<=0)continue;const tw=0.55+0.45*Math.sin(T*q.sp+q.ph),al=A*f*tw,x=q.x*W+q.vx*T,y=q.y*H+q.vy*T;
+    if(q.s<=2.5){const k=q.c+'|'+Math.min(3,al*4|0);(B[k]||(B[k]=[])).push(x,y,q.s*0.6);continue;}
+    const L=q.s*2.4*(0.7+0.3*tw);ctx.fillStyle=q.c;ctx.globalAlpha=al*0.35;ctx.beginPath();ctx.arc(x,y,q.s*1.6,0,TAU);ctx.fill();ctx.globalAlpha=al;ctx.strokeStyle=q.c;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x-L,y);ctx.lineTo(x+L,y);ctx.moveTo(x,y-L);ctx.lineTo(x,y+L);ctx.stroke();ctx.beginPath();ctx.arc(x,y,q.s*0.55,0,TAU);ctx.fill();}
+  for(const k in B){const [c,lv]=k.split('|'),a=B[k];ctx.globalAlpha=(+lv+0.5)/4;ctx.fillStyle=c;ctx.beginPath();for(let i=0;i<a.length;i+=3){ctx.moveTo(a[i]+a[i+2],a[i+1]);ctx.arc(a[i],a[i+1],a[i+2],0,TAU);}ctx.fill();}
+  ctx.globalAlpha=1;ctx.restore();
+  // 섬광 순간 퍼지는 빛의 고리 (월드 좌표, 플레이어 위치)
+  if(T<0.6){const u=T/0.6,e=1-Math.pow(1-u,3);for(let j=0;j<2;j++){const R=(60+260*e)*(j?0.55:1),al=(1-u)*(j?0.5:0.8);for(const [w,k] of [[10,0.12],[4,0.3],[1.6,1]]){ctx.strokeStyle=`rgba(170,230,255,${al*k})`;ctx.lineWidth=w;ctx.beginPath();ctx.arc(spSky.x,spSky.y,R,0,TAU);ctx.stroke();}}}}
 // 펄: 난무로 죽은 적 자리에 마지막에 푸른 별빛(유성)이 떨어짐 — 시각 효과만
 const SM_FALL=0.1,SM_LIFE=0.95,SM_DX=0.42,SM_DY=-1;
 function spMeteorGo(){if(!spUltK.length)return;spUltK.forEach((m,i)=>{const sd=[];for(let j=0;j<9;j++)sd.push([Math.random(),rnd(-5,5),rnd(0,TAU)]);spMet.push({x:m.x,y:m.y,big:Math.min(m.big,1.6),t:-0.04-i*0.035,L:rnd(300,380),sd,hit:0});});spUltK=[];}
@@ -1952,7 +1971,7 @@ function drawRpOwners(cx,y,maxW){loadRpOwners();if(!rpOwners)return;const n=rpOw
   txt('💀 현재 '+n+'명 보유 중..',cx,y,13,'#c9a8ff',900);
   let l='선착순: '+rpOwners.slice(0,5).join(', ');ctx.font=`700 11px ${FONT}`;while(ctx.measureText(l).width>maxW&&l.length>6)l=l.slice(0,-2)+'…';
   txt(l,cx,y+16,11,'rgba(201,168,255,0.85)',700);}
-let LEG=['reaper','soon'];function legUpd(){LEG=ownS('spear')?['reaper','spear']:['reaper','soon'];}// 펄: 출시 전 — 가진 계정(형 GM)만 전설 탭에 보임 (11-29)
+let LEG=['reaper','spear'];function legUpd(){LEG=['reaper','spear'];}// 펄: 출시 전 — 가진 계정(형 GM)만 전설 탭에 보임 (11-29)
 function drawShopCats(){shopUI.cats=[];const cw=Math.min(124,(W-240)/3);[['n','일반'],['L','💀 전설'],['U','🩸 유니크']].forEach(([id,lb],i)=>{const r={id,x:W/2-(cw*3+16)/2+i*(cw+8),y:10,w:cw,h:38};shopUI.cats.push(r);const on=pv.cat===id,lg=id==='L';
   if(id==='U'){rrect(r.x,r.y,r.w,r.h,9);ctx.fillStyle=on?'rgba(255,60,80,0.28)':'rgba(255,255,255,0.05)';ctx.fill();ctx.strokeStyle=on?'#ff6b7a':`rgba(255,90,110,${0.35+0.25*Math.sin(time*3+1)})`;ctx.lineWidth=on?2:1.5;ctx.stroke();txt(lb,r.x+r.w/2,r.y+r.h/2,Math.min(17,Math.round(cw/6.2)),on?'#ffd6da':'#ff8a96',900);return;}
   rrect(r.x,r.y,r.w,r.h,9);ctx.fillStyle=on?(lg?'rgba(155,107,255,0.3)':'rgba(95,244,255,0.18)'):'rgba(255,255,255,0.05)';ctx.fill();ctx.strokeStyle=on?(lg?'#c9a8ff':'#5ff4ff'):(lg?`rgba(201,168,255,${0.35+0.25*Math.sin(time*3)})`:'rgba(255,255,255,0.18)');ctx.lineWidth=on?2:1.5;ctx.stroke();
@@ -1986,7 +2005,7 @@ function drawLegend(){drawBg();const top=58;shopUI.tabs=[];shopUI.cards=[];
     ctx.fillStyle=eq?'rgba(255,255,255,0.06)':own?'rgba(155,107,255,0.3)':can?`rgba(255,224,102,${0.25+0.12*pu})`:'rgba(255,255,255,0.06)';ctx.fill();ctx.strokeStyle=eq?'rgba(255,255,255,0.2)':own?'#c9a8ff':can?'#ffe066':'rgba(255,224,102,0.4)';ctx.lineWidth=2;ctx.stroke();
     txt(eq?'장착중':own?'장착하기':'구매  ◆ '+k.price.toLocaleString(),act.x+act.w/2,act.y+act.h/2,17,eq?'rgba(255,255,255,0.5)':own?'#e6d6ff':can?'#ffe066':'rgba(255,224,102,0.6)',800);}
   else if(id==='spear'){const k=skinById('spear'),own=ownS('spear'),eq=META.eq==='spear',can=META.coins>=k.price;
-    txt('펄 (Pearl)',icx,y,Math.round(clamp(h*0.11,24,38)),'#dff8ff',900);y+=Math.round(clamp(h*0.1,26,36));
+    txt('Pearl',icx,y,Math.round(clamp(h*0.11,24,38)),'#dff8ff',900);y+=Math.round(clamp(h*0.1,26,36));
     for(const l of ['별빛 창 + 전용 트레일','회전 베기 · 3타 별 찌르기','처치 시 별 · 모든 모션 전용 이펙트']){txt(l,icx,y,12,'rgba(215,245,255,0.8)',700);y+=17;}
     const act={x:icx-Math.min(100,iw/2),y:Math.max(y+10,y0+h-58),w:Math.min(200,iw),h:46};shopUI.act=act;rrect(act.x,act.y,act.w,act.h,10);
     ctx.fillStyle=eq?'rgba(255,255,255,0.06)':own?'rgba(80,190,255,0.3)':can?`rgba(255,224,102,${0.25+0.12*pu})`:'rgba(255,255,255,0.06)';ctx.fill();ctx.strokeStyle=eq?'rgba(255,255,255,0.2)':own?'#9eeaff':can?'#ffe066':'rgba(255,224,102,0.4)';ctx.lineWidth=2;ctx.stroke();
@@ -2337,7 +2356,7 @@ function render(){
     ctx.fillStyle='#05070f';ctx.fillRect(0,0,W,H);
     const sh=trauma*trauma*18,ox=(Math.random()*2-1)*sh,oy=(Math.random()*2-1)*sh;
     ctx.save();ctx.translate(W/2+ox,H/2+oy);ctx.scale(S,S);ctx.translate(-camX,-camY);
-    drawArena();drawMarkers();drawTelegraphs();
+    drawArena();if(spSky.a>0)spSkyDraw();drawMarkers();drawTelegraphs();
     if(xmas)for(const b of bullets){ctx.fillStyle='rgba(120,200,255,0.22)';ctx.beginPath();ctx.arc(b.x,b.y,b.r*2.1,0,TAU);ctx.fill();ctx.fillStyle='rgba(0,0,0,0.35)';ctx.beginPath();ctx.arc(b.x+1.5,b.y+2.5,b.r*1.05,0,TAU);ctx.fill();ctx.fillStyle='#f4fbff';ctx.beginPath();ctx.arc(b.x,b.y,b.r*1.1,0,TAU);ctx.fill();ctx.strokeStyle='#6cc4ff';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#cfe8ff';ctx.beginPath();ctx.arc(b.x+b.r*0.3,b.y+b.r*0.35,b.r*0.45,0,TAU);ctx.fill();}
     else for(const b of bullets){ctx.fillStyle=b.hom?'rgba(110,130,255,0.25)':'rgba(255,170,40,0.25)';ctx.beginPath();ctx.arc(b.x,b.y,b.r*2.2,0,TAU);ctx.fill();ctx.fillStyle=b.hom?(Math.floor(time*30)%2?'#eef2ff':'#9fb4ff'):'#ffd27a';ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,TAU);ctx.fill();}
     drawWalkTrail(P.wtr,META.eqT,P.r);drawDashTrail(P.trail,META.eqT,P.r);drawGroundParts();drawEnemies();if(echoes.length)drawEchoes();drawPlayer();drawComboGauge();drawFlashReady();drawAim();drawSlashes();drawSwordWaves();drawLines();if(spMet.length)spMetDraw();drawParts();drawTexts();drawTutWorld();
