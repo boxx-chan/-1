@@ -156,7 +156,7 @@ let tut=null,tutForce=false,tutSkipR=null,trial=null;
 let dly=null,echoes=[],dSt=null,dRes=null,dBoard=null,dBoardDay='',dTag='',dLoading=false;
 let spMet=[],spUltK=[],tkS=[],wkS=[];const TKS_L=0.9,WKS_L=0.6;const spSky={a:0,t:9,x:0,y:0,st:[],neb:[]};
 let waves2=[],realDt=0,hitstop=0,trauma=0,ts=1,flashT=0,hurtFlash=0,overT=0,camX=AW/2,camY=AH/2,time=0,bannerT=0,bannerText='',strikeFlash=0;
-const VERSION='1127.116-t37';
+const VERSION='1127.116-t38';
 const WCOIN=60,RCOIN_N=3,RCOIN_MAX=600;const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};const rcLeft=()=>{const r=META.rd||{};return r.d===today()?Math.max(0,RCOIN_N-(r.n||0)):RCOIN_N;};let overBtns=null,quitRun=false,rcUsed=false;let hitSrc='',runT=0,endless=false,clearBonus=0,clrW=0,clrK=0;const BOSS_NAMES=['검은 파수꾼','붉은 포격수','심연의 파수꾼'];
 let ult=null,mines=[];const ultMax=()=>U.ultFast?75:100,ultN=()=>rush?4:U.ultMore?8:6;
 const SKINS=[{id:'flash',name:'섬광',price:0,col:'#bff8ff'},{id:'ghost',name:'잔상',price:500,col:'#8a6cff'},{id:'ink',name:'먹물',price:1200,col:'#e8e8ee'},
@@ -2406,7 +2406,7 @@ function drawRpOwners(cx,y,maxW){loadRpOwners();if(!rpOwners)return;const n=rpOw
   txt('💀 현재 '+n+'명 보유 중..',cx,y,13,'#c9a8ff',900);
   let l='선착순: '+rpOwners.slice(0,5).join(', ');ctx.font=`700 11px ${FONT}`;while(ctx.measureText(l).width>maxW&&l.length>6)l=l.slice(0,-2)+'…';
   txt(l,cx,y+16,11,'rgba(201,168,255,0.85)',700);}
-const LEG=['reaper','spear','soon'];
+const LEG=['reaper','spear'];
 function drawTrialBtn(){if(pv.cat==='U'||(pv.cat==='L'&&LEG[pv.li|0]==='soon'))return;const A=shopUI.act,r=pv.cat==='L'&&A?{x:A.x-112,y:A.y+(A.h-30)/2,w:100,h:30}:{x:W-114,y:46,w:100,h:30};shopUI.trial=r;const pu=0.5+0.5*Math.sin(time*4);
   rrect(r.x,r.y,r.w,r.h,9);ctx.fillStyle=`rgba(95,244,255,${0.12+0.08*pu})`;ctx.fill();ctx.strokeStyle='#5ff4ff';ctx.lineWidth=1.5;ctx.stroke();txt('▶ 체험하기',r.x+r.w/2,r.y+r.h/2,14,'#bff',900);}
 // 스킨 체험 훈련장: 상점에서 보던 스킨·트레일을 끼고 허수아비(공격은 하지만 체력 안 닳음)와 연습. 코인·기록·저장 없음
