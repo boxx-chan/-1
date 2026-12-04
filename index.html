@@ -148,7 +148,7 @@ let tut=null,tutForce=false,tutSkipR=null,trial=null;
 let dly=null,echoes=[],dSt=null,dRes=null,dBoard=null,dBoardDay='',dTag='',dLoading=false;
 let spMet=[],spUltK=[];const spSky={a:0,t:9,x:0,y:0,st:[],neb:[]};
 let waves2=[],realDt=0,hitstop=0,trauma=0,ts=1,flashT=0,hurtFlash=0,overT=0,camX=AW/2,camY=AH/2,time=0,bannerT=0,bannerText='',strikeFlash=0;
-const VERSION='1127.137';
+const VERSION='1127.138';
 const WCOIN=60,RCOIN_N=3,RCOIN_MAX=600;const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};const rcLeft=()=>{const r=META.rd||{};return r.d===today()?Math.max(0,RCOIN_N-(r.n||0)):RCOIN_N;};let overBtns=null,quitRun=false,rcUsed=false;let hitSrc='',runT=0,endless=false,clearBonus=0,clrW=0,clrK=0;const BOSS_NAMES=['검은 파수꾼','붉은 포격수','심연의 파수꾼'];
 let ult=null,mines=[];const ultMax=()=>U.ultFast?75:100,ultN=()=>rush?4:U.ultMore?8:6;
 const SKINS=[{id:'flash',name:'섬광',price:0,col:'#bff8ff'},{id:'ghost',name:'잔상',price:500,col:'#8a6cff'},{id:'ink',name:'먹물',price:1200,col:'#e8e8ee'},
@@ -2409,7 +2409,9 @@ function frameBody(now){
   render();
 }
 document.addEventListener('visibilitychange',()=>{last=performance.now();joy.id=null;if(document.hidden){if(state==='play')pauseGame();bgmStop();}});
-addEventListener('pagehide',()=>bgmStop());addEventListener('blur',()=>{if(document.hidden)bgmStop();});
+function audioSleep(){bgmStop();try{if(AC&&AC.state==='running')AC.suspend();}catch(e){}}
+function audioWake(){if(document.hidden)return;try{if(AC&&AC.state==='suspended')AC.resume();}catch(e){}}
+addEventListener('pagehide',audioSleep);addEventListener('blur',audioSleep);document.addEventListener('freeze',audioSleep);document.addEventListener('visibilitychange',()=>{if(document.hidden)audioSleep();else audioWake();});addEventListener('focus',audioWake);addEventListener('pageshow',audioWake);
 window.__g=()=>({ult,META,pv,shopUI,shopBtnR,U,owned,pickOpts,state,P,enemies,bullets,wave,score,combo,flashT,flashes,kills,inp,keys});
 requestAnimationFrame(frame);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
