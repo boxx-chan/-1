@@ -1305,7 +1305,8 @@ function drawEyeBoss(e,r,I){// 기본 보스 눈알 (형 그림). 원본 400px �
   ctx.drawImage(I,e.x-S/2,e.y-S/2,S,S);
   if(e.hitF>0){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=0.55;ctx.drawImage(I,e.x-S/2,e.y-S/2,S,S);ctx.restore();}
   const gr=209*k;ctx.lineWidth=2.5;ctx.strokeStyle='rgba(255,255,255,0.12)';ctx.beginPath();ctx.arc(e.x,e.y,gr,0,TAU);ctx.stroke();// 가드 게이지: 테두리 바깥 얇은 선 (형 12-04)
-  if(e.state!=='stun'&&e.guard>0){ctx.lineWidth=3;ctx.strokeStyle=e.ph2?'rgba(255,210,225,0.95)':'rgba(236,232,248,0.95)';ctx.beginPath();ctx.arc(e.x,e.y,gr,-Math.PI/2,-Math.PI/2+TAU*(e.guard/e.gmax));ctx.stroke();}
+  if(e.state!=='stun'&&e.guard>0){const gk=e.guard/e.gmax,hot=e.lastHit<1.2||gk<0.5,bl=gk<0.2?0.55+0.45*Math.sin(time*14):1;// 평소엔 흐린 회색, 때리는 중·가드 절반 아래면 밝게, 20% 아래면 깜빡 (형 12-04)
+    ctx.lineWidth=hot?3:2.5;ctx.strokeStyle=hot?(e.ph2?`rgba(255,210,225,${0.95*bl})`:`rgba(236,232,248,${0.95*bl})`):'rgba(190,185,205,0.38)';ctx.beginPath();ctx.arc(e.x,e.y,gr,-Math.PI/2,-Math.PI/2+TAU*gk);ctx.stroke();}
   if(e.state==='stun'){for(let i=0;i<3;i++){const a=time*4+i*TAU/3;poly(e.x+Math.cos(a)*(r+10),e.y-r-8+Math.sin(a)*6,5,4,0);ctx.fillStyle='#ffe066';ctx.fill();}}
 }
 function drawBossBody(e,r){
