@@ -142,7 +142,7 @@ let tut=null,tutForce=false,tutSkipR=null,trial=null;
 let dly=null,echoes=[],dSt=null,dRes=null,dBoard=null,dBoardDay='',dTag='',dLoading=false;
 let spMet=[],spUltK=[];const spSky={a:0,t:9,x:0,y:0,st:[],neb:[]};
 let waves2=[],realDt=0,hitstop=0,trauma=0,ts=1,flashT=0,hurtFlash=0,overT=0,camX=AW/2,camY=AH/2,time=0,bannerT=0,bannerText='',strikeFlash=0;
-const VERSION='1127.136';
+const VERSION='1127.137';
 const WCOIN=60,RCOIN_N=3,RCOIN_MAX=600;const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};const rcLeft=()=>{const r=META.rd||{};return r.d===today()?Math.max(0,RCOIN_N-(r.n||0)):RCOIN_N;};let overBtns=null,quitRun=false,rcUsed=false;let hitSrc='',runT=0,endless=false,clearBonus=0,clrW=0,clrK=0;const BOSS_NAMES=['검은 파수꾼','붉은 포격수','심연의 파수꾼'];
 let ult=null,mines=[];const ultMax=()=>U.ultFast?75:100,ultN=()=>rush?4:U.ultMore?8:6;
 const SKINS=[{id:'flash',name:'섬광',price:0,col:'#bff8ff'},{id:'ghost',name:'잔상',price:500,col:'#8a6cff'},{id:'ink',name:'먹물',price:1200,col:'#e8e8ee'},
@@ -2520,7 +2520,7 @@ function plStep(pl,dt){use(pl);
   if((pl===mate&&netMode==='bot')||(pl===me&&window.__autoMe))bot(pl);
   const sf=strikeFlash,tr=trauma;realDt=dt;if(ult)updateUlt(dt);else updatePlayer(dt);if(pl!==me){strikeFlash=sf;trauma=tr;}
   inp.atk=Math.max(0,inp.atk-dt);inp.dash=Math.max(0,inp.dash-dt);}
-function hostUpdate(rdt){runT+=rdt;commonTick(rdt);
+function hostUpdate(rdt){runT+=rdt;if(!runReq){runReq=true;startRunTok();}commonTick(rdt);
   use(me);readMove();if(me.dead){inp.jx=0;inp.jy=0;inp.atk=0;inp.dash=0;}
   for(const pl of PL){if(pl.dead)continue;plStep(pl,rdt);if(state!=='play'&&state!=='pause'&&state!=='wait')break;}
   resolvePend(false);
@@ -2674,7 +2674,7 @@ frameBody=function(now){const rdt=Math.min((now-last)/1000,0.05);last=now;time+=
   if(RON){
     if(state==='play'||state==='pause'){if(!portrait()){if(role==='host')hostUpdate(rdt);else guestUpdate(rdt);}}
     else if(state==='pick'){pickT+=rdt;if(role==='guest'){use(me);fxStep(rdt*0.5);}else updateFx(rdt*0.5);}
-    else if(state==='over'||state==='clear'){overT+=rdt;use(me);fxStep(rdt*0.4);trauma=Math.max(0,trauma-rdt*1.7);}}
+    else if(state==='over'||state==='clear'){overT+=rdt;use(me);if(role==='host'&&remote()){snapT-=rdt;if(snapT<=0){snapT=0.25;sendSnap();}}fxStep(rdt*0.4);trauma=Math.max(0,trauma-rdt*1.7);}}
   use(me);render();};
 const oDP=drawPlayer;drawPlayer=function(){if(!RON){oDP();return;}
   if(mate&&!mate.dead){use(mate);oDP();const p=P;txt(mateName,p.x,p.y+p.r+22,11,'rgba(255,214,140,0.9)',800);
