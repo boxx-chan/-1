@@ -819,7 +819,7 @@ function drawBpSel(){drawBg();ctx.fillStyle='rgba(5,7,15,0.6)';ctx.fillRect(0,0,
   const nc=4,gap=10,top=66,cw=(W-28-gap*(nc-1))/nc,ch=(H-top-12-gap)/2;
   BP_LIST.forEach((b,i)=>{const r={x:14+(i%nc)*(cw+gap),y:top+Math.floor(i/nc)*(ch+gap),w:cw,h:ch,id:b.id};bpUI.cards.push(r);const nw=b.id==='assassin',col=DAILY_COL[b.id]||'#c0485a';
     rrect(r.x,r.y,r.w,r.h,12);ctx.fillStyle=nw?'rgba(255,60,90,0.12)':'rgba(255,255,255,0.05)';ctx.fill();ctx.strokeStyle=nw?'#ff6b80':'rgba(255,255,255,0.22)';ctx.lineWidth=nw?2:1.2;ctx.stroke();
-    ctx.fillStyle=col;poly(r.x+22,r.y+22,9,8,time*0.8);ctx.fill();
+    {const mi=b.id[0]==='m'?+b.id[1]-1:-1,I=mi>=0&&BEYE[mi];if(I)ctx.drawImage(I,r.x+22-13,r.y+22-13,26,26);else{ctx.fillStyle=col;poly(r.x+22,r.y+22,9,8,time*0.8);ctx.fill();}}
     let f0=Math.round(clamp(cw*0.09,13,18));txt(DAILY_NAME[b.id],r.x+38,r.y+22,f0,'#fff',900,'left');
     txt(b.tag,r.x+12,r.y+44,Math.round(clamp(cw*0.055,9,12)),nw?'#ff9aaa':'rgba(255,200,210,0.7)',800,'left');
     const fs=Math.round(clamp(cw*0.052,9,12));let ly=r.y+64;ctx.font=`700 ${fs}px ${FONT}`;
