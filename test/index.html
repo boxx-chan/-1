@@ -156,7 +156,7 @@ let tut=null,tutForce=false,tutSkipR=null,trial=null;
 let dly=null,echoes=[],dSt=null,dRes=null,dBoard=null,dBoardDay='',dTag='',dLoading=false;
 let spMet=[],spUltK=[],tkS=[],wkS=[];const TKS_L=0.9,WKS_L=0.6;const spSky={a:0,t:9,x:0,y:0,st:[],neb:[]};
 let waves2=[],realDt=0,hitstop=0,trauma=0,ts=1,flashT=0,hurtFlash=0,overT=0,camX=AW/2,camY=AH/2,time=0,bannerT=0,bannerText='',strikeFlash=0;
-const VERSION='1127.116-t40';
+const VERSION='1127.116-t41';
 const WCOIN=60,RCOIN_N=3,RCOIN_MAX=600;const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};const rcLeft=()=>{const r=META.rd||{};return r.d===today()?Math.max(0,RCOIN_N-(r.n||0)):RCOIN_N;};let overBtns=null,quitRun=false,rcUsed=false;let hitSrc='',runT=0,endless=false,clearBonus=0,clrW=0,clrK=0;const BOSS_NAMES=['검은 파수꾼','붉은 포격수','심연의 파수꾼'];
 let ult=null,mines=[];const ultMax=()=>U.ultFast?75:100,ultN=()=>rush?4:U.ultMore?8:6;
 const SKINS=[{id:'flash',name:'섬광',price:0,col:'#bff8ff'},{id:'ghost',name:'잔상',price:500,col:'#8a6cff'},{id:'ink',name:'먹물',price:1200,col:'#e8e8ee'},
@@ -687,7 +687,7 @@ function drawTut(){tutSkipR=null;if(!tut)return;if(tut.trial){drawTrialHud();ret
 
 
 /* ---------- daily boss challenge ---------- */
-const DAILY_BOSS={'2026-11-27':'echo','2026-11-28':'storm','2026-11-29':'mirror','2026-12-04':'assassin'};
+const DAILY_BOSS={'2026-11-27':'echo','2026-11-28':'storm','2026-11-29':'mirror','2026-12-04':'assassin','2026-12-05':'assassin'};
 const DAILY_OPEN={'2026-12-04':12};// KST 오픈 시각(시)
 const BP_LIST=[
   {id:'m1',tag:'기본 모드 · 5웨이브 보스',d:'돌진 3연속 · 내려찍기 · 회전 베기'},
@@ -802,10 +802,10 @@ function drawDLobby(){drawBg();ctx.fillStyle='rgba(5,7,15,0.6)';ctx.fillRect(0,0
       txt((k+1)+'',lx+26,y,fs,c,900);nmT(o.nickname||'이름없음',o.pid,lx+52,y,fs,c);txt(fmtMs(o.ms),lx+lw-16,y,fs,c,800,'right');});
     ctx.restore();if(mx>0){const th=Math.max(24,vh*vh/tot),ty=top+(vh-th)*(dlScroll/mx);rrect(lx+lw-6,ty,3,th,2);ctx.fillStyle='rgba(217,184,255,0.5)';ctx.fill();}}
   const rx=lx+lw+24,rw=W-rx-24,cx=rx+rw/2;
-  (DAILY_DESC[tb]||'').split(' · ').forEach((l,i)=>txt(l,cx,ly+fs*1.2+i*fs*1.4,Math.max(10,fs-1),'rgba(255,255,255,0.8)',700));
-  txt('공격 Lv4 · 섬광 Lv3 고정 · 체력 60 · 목숨 1개',cx,ly+fs*4.2,Math.max(10,fs-2),'rgba(255,255,255,0.55)',600);
-  txt('자정에 1등 5,000 · 2등 4,000 · 3등 3,000',cx,ly+fs*6,fs,'#ffe066',800);
-  const b=dBestGet();txt(b?'오늘 내 최고 '+fmtMs(b):'오늘 내 기록 없음',cx,ly+fs*7.8,fs,b?'#e6ccff':'rgba(255,255,255,0.55)',800);{const mi=L?L.findIndex(o=>o.pid===pid):-1;if(mi>=0)txt('현재 '+(mi+1)+'위 / '+L.length+'명',cx,ly+fs*9.6,fs,'#e6ccff',900);}
+  const dLn=(DAILY_DESC[tb]||'').split(' · '),dEx=Math.max(0,dLn.length-2)*fs*1.4;dLn.forEach((l,i)=>txt(l,cx,ly+fs*1.2+i*fs*1.4,Math.max(10,fs-1),'rgba(255,255,255,0.8)',700));
+  txt('공격 Lv4 · 섬광 Lv3 고정 · 체력 60 · 목숨 1개',cx,ly+fs*4.2+dEx,Math.max(10,fs-2),'rgba(255,255,255,0.55)',600);
+  txt('자정에 1등 5,000 · 2등 4,000 · 3등 3,000',cx,ly+fs*6+dEx,fs,'#ffe066',800);
+  const b=dBestGet();txt(b?'오늘 내 최고 '+fmtMs(b):'오늘 내 기록 없음',cx,ly+fs*7.8+dEx,fs,b?'#e6ccff':'rgba(255,255,255,0.55)',800);{const mi=L?L.findIndex(o=>o.pid===pid):-1;if(mi>=0)txt('현재 '+(mi+1)+'위 / '+L.length+'명',cx,ly+fs*9.6+dEx,fs,'#e6ccff',900);}
   const gw=Math.min(240,rw-10),gh=Math.max(48,Math.min(60,H*0.14)),go={x:cx-gw/2,y:H-gh-24,w:gw,h:gh};dlUI.go=go;const pu=0.5+0.5*Math.sin(time*4);
   rrect(go.x,go.y,go.w,go.h,14);ctx.fillStyle=tb?`rgba(200,150,255,${0.2+0.14*pu})`:'rgba(255,255,255,0.05)';ctx.fill();ctx.strokeStyle=tb?'#e6ccff':'rgba(255,255,255,0.25)';ctx.lineWidth=2;ctx.stroke();
   txt(tb?'게임 시작':dWaitTxt(),cx,go.y+go.h/2,Math.round(gh*0.38),tb?'#fff':'rgba(255,255,255,0.5)',900);}
