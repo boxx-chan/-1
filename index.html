@@ -148,11 +148,11 @@ let tut=null,tutForce=false,tutSkipR=null,trial=null;
 let dly=null,echoes=[],dSt=null,dRes=null,dBoard=null,dBoardDay='',dTag='',dLoading=false;
 let spMet=[],spUltK=[];const spSky={a:0,t:9,x:0,y:0,st:[],neb:[]};
 let waves2=[],realDt=0,hitstop=0,trauma=0,ts=1,flashT=0,hurtFlash=0,overT=0,camX=AW/2,camY=AH/2,time=0,bannerT=0,bannerText='',strikeFlash=0;
-const VERSION='1127.151';
+const VERSION='1127.152';
 const WCOIN=60,RCOIN_N=3,RCOIN_MAX=600;const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};const rcLeft=()=>{const r=META.rd||{};return r.d===today()?Math.max(0,RCOIN_N-(r.n||0)):RCOIN_N;};let overBtns=null,quitRun=false,rcUsed=false;let hitSrc='',runT=0,endless=false,clearBonus=0,clrW=0,clrK=0;const BOSS_NAMES=['검은 파수꾼','붉은 포격수','심연의 파수꾼'];
 let ult=null,mines=[];const ultMax=()=>U.ultFast?75:100,ultN=()=>rush?4:U.ultMore?8:6;
-const SKINS=[{id:'flash',name:'섬광',price:0,col:'#bff8ff'},{id:'ghost',name:'잔상',price:500,col:'#8a6cff'},{id:'ink',name:'먹물',price:1200,col:'#e8e8ee'},
-  {id:'bolt',name:'번개',price:2500,col:'#fff07a'},{id:'fire',name:'화염',price:4000,col:'#ff8a3d'},{id:'sakura',name:'벚꽃',price:8000,col:'#ffb3d6'},{id:'reaper',name:'사신',get price(){return rpSale()?35000:100000},orig:100000,col:'#9b6bff',set:true},{id:'spear',name:'Pearl',price:150000,col:'#9eeaff',set:true}];
+const SKINS=[{id:'flash',name:'섬광',price:0,col:'#bff8ff'},{id:'ghost',name:'잔상',price:4000,col:'#8a6cff'},{id:'ink',name:'먹물',price:4000,col:'#e8e8ee'},
+  {id:'bolt',name:'번개',price:6000,col:'#fff07a'},{id:'fire',name:'화염',price:6000,col:'#ff8a3d'},{id:'sakura',name:'벚꽃',price:8000,col:'#ffb3d6'},{id:'reaper',name:'사신',get price(){return rpSale()?35000:100000},orig:100000,col:'#9b6bff',set:true},{id:'spear',name:'Pearl',price:150000,col:'#9eeaff',set:true}];
 let META={coins:0,own:{flash:1},eq:'flash',ownT:{},eqT:'none',tv:1},lastEarn=0;
 function rpDLeft(){const t=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);return Math.max(0,Math.round((Date.parse('2026-12-05')-Date.parse(t))/864e5));}
 function saleTag(x,y,txt0,sz){const pu=1+0.08*Math.sin(time*6);ctx.save();ctx.translate(x,y);ctx.scale(pu,pu);ctx.font=`900 ${sz}px ${FONT}`;const w=ctx.measureText(txt0).width+12;rrect(-w/2,-sz*0.75,w,sz*1.5,6);ctx.fillStyle='#ff3d6e';ctx.shadowColor='#ff3d6e';ctx.shadowBlur=10;ctx.fill();ctx.shadowBlur=0;txt(txt0,0,0,sz,'#fff',900);ctx.restore();}
@@ -328,7 +328,7 @@ const RP_EV='2026-11-26',rpDay=()=>false,rpTrial=()=>rpDay()&&!META.own.reaper,o
   if(m&&m.rpT){META.rpT=1;META.rpPrev=Array.isArray(m.rpPrev)?m.rpPrev:null;}
   if(rpTrial()){if(!META.rpT){META.rpPrev=[META.eq,META.eqT];META.rpT=1;META.eq='reaper';META.eqT='reaper';saveMeta();}else if(m&&m.eq==='reaper'){META.eq='reaper';META.eqT='reaper';}}
   else if(META.rpT){if(!META.own.reaper){const pv0=META.rpPrev||['flash','none'];if(META.eq==='flash'||META.eq==='reaper'){META.eq=META.own[pv0[0]]?pv0[0]:'flash';META.eqT=META.eq==='reaper'?'reaper':(META.ownT[pv0[1]]&&pv0[1]!=='reaper'?pv0[1]:'none');}}delete META.rpT;delete META.rpPrev;saveMeta();}})();
-const TPRICES={flash:5000,ghost:10000,ink:10000,bolt:13000,fire:13000,sakura:13000};const tPrice=id=>TPRICES[id]||10000;
+const TPRICES={flash:2000,ghost:6000,ink:6000,bolt:8000,fire:8000,sakura:10000};const tPrice=id=>TPRICES[id]||10000;
 (async()=>{try{const q=new URLSearchParams(location.search).get('gift');if(!q||!crypto.subtle)return;
   const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(q)))].map(b=>b.toString(16).padStart(2,'0')).join('');
   history.replaceState(null,'',location.pathname);if(!['6631f24996f1d40542fe1fcea3d2b5714d41c776b96f5ea31fe010ebf406ac12','30beeeab39cf45ccee731d3e93f0ae13f484ccebb4db8e0cabd14046a5f33111'].includes(h))return;
