@@ -142,7 +142,7 @@ let tut=null,tutForce=false,tutSkipR=null,trial=null;
 let dly=null,echoes=[],dSt=null,dRes=null,dBoard=null,dBoardDay='',dTag='',dLoading=false;
 let spMet=[],spUltK=[];const spSky={a:0,t:9,x:0,y:0,st:[],neb:[]};
 let waves2=[],realDt=0,hitstop=0,trauma=0,ts=1,flashT=0,hurtFlash=0,overT=0,camX=AW/2,camY=AH/2,time=0,bannerT=0,bannerText='',strikeFlash=0;
-const VERSION='1127.145';
+const VERSION='1127.146';
 const WCOIN=60,RCOIN_N=3,RCOIN_MAX=600;const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};const rcLeft=()=>{const r=META.rd||{};return r.d===today()?Math.max(0,RCOIN_N-(r.n||0)):RCOIN_N;};let overBtns=null,quitRun=false,rcUsed=false;let hitSrc='',runT=0,endless=false,clearBonus=0,clrW=0,clrK=0;const BOSS_NAMES=['검은 파수꾼','붉은 포격수','심연의 파수꾼'];
 let ult=null,mines=[];const ultMax=()=>U.ultFast?75:100,ultN=()=>rush?4:U.ultMore?8:6;
 const SKINS=[{id:'flash',name:'섬광',price:0,col:'#bff8ff'},{id:'ghost',name:'잔상',price:500,col:'#8a6cff'},{id:'ink',name:'먹물',price:1200,col:'#e8e8ee'},
@@ -152,7 +152,10 @@ function rpDLeft(){const t=new Date(Date.now()+9*3600e3).toISOString().slice(0,1
 function saleTag(x,y,txt0,sz){const pu=1+0.08*Math.sin(time*6);ctx.save();ctx.translate(x,y);ctx.scale(pu,pu);ctx.font=`900 ${sz}px ${FONT}`;const w=ctx.measureText(txt0).width+12;rrect(-w/2,-sz*0.75,w,sz*1.5,6);ctx.fillStyle='#ff3d6e';ctx.shadowColor='#ff3d6e';ctx.shadowBlur=10;ctx.fill();ctx.shadowBlur=0;txt(txt0,0,0,sz,'#fff',900);ctx.restore();}
 function rpSale(){return new Date(Date.now()+9*3600e3).toISOString().slice(0,10)<='2026-12-05';}
 function strikeTxt(t,x,y,sz,col){txt(t,x,y,sz,col,700);ctx.font=`700 ${sz}px ${FONT}`;const w=ctx.measureText(t).width;ctx.strokeStyle=col;ctx.lineWidth=Math.max(1.5,sz*0.12);ctx.beginPath();ctx.moveTo(x-w/2-2,y);ctx.lineTo(x+w/2+2,y);ctx.stroke();}
-const SEASON=4;const RANK={url:'https://zepcjksuvhpafhwxaumq.supabase.co',key:'sb_publishable_N3F5KSKFTc4HX0qC3nxuWA_-B9LOLbX'};
+const S2_T0=Date.UTC(2026,11,6,15),S_LEN=14*864e5,SEASON=Date.now()<S2_T0?4:5+Math.floor((Date.now()-S2_T0)/S_LEN);
+function seasonEndT(){return S2_T0+(SEASON-4)*S_LEN;}
+function seasonTxt(){const l=Math.max(0,seasonEndT()-Date.now()),d=Math.floor(l/864e5),h=Math.floor(l%864e5/36e5),m=Math.floor(l%36e5/6e4);return '베타 시즌 '+(SEASON-3)+' · 종료까지 '+(d?d+'일 '+h+'시간':h?h+'시간 '+m+'분':m+'분')+' · 끝나면 상위권이 명예의 전당에 기록돼요';}
+const RANK={url:'https://zepcjksuvhpafhwxaumq.supabase.co',key:'sb_publishable_N3F5KSKFTc4HX0qC3nxuWA_-B9LOLbX'};
 let nick='';try{nick=localStorage.getItem('flash_nick')||'';}catch(e){}
 let ptok='',pid='',pidOk=true;try{ptok=localStorage.getItem('flash_tok')||'';if(!ptok){const a=new Uint8Array(18);crypto.getRandomValues(a);ptok=[...a].map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('flash_tok',ptok);}}catch(e){}
 (async()=>{try{if(ptok&&crypto.subtle)pid=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ptok)))].map(b=>b.toString(16).padStart(2,'0')).join('');}catch(e){}})();
@@ -290,7 +293,7 @@ function loadRank(){if(!rankOn()||rankLoading)return;if(!clanMap)loadClans(()=>{
       const out=d.map(r=>({a:nm[r.pid_a]||r.nick_a||'이름없음',b:nm[r.pid_b]||r.nick_b||'이름없음',t:Number(r.clear_time)||0,me:r.pid_a===pid||r.pid_b===pid,pa:r.pid_a,pb:r.pid_b}));if(rankTab===4)rankList=out;rankLoading=false;}).catch(e=>{rankErr='불러오기 실패: '+e;rankLoading=false;});return;}
   rankLoading=true;rankErr='';
   const tab=rankTab,q=tab===0?'&mode=eq.main&cleared=eq.true&order=clear_time.asc,score.desc':tab===1?'&mode=eq.main&order=score.desc':'&mode=eq.rush&order=score.desc';
-  const get=cols=>fetch(RANK.url+'/rest/v1/scores?select='+cols+'&season='+(tab===0?'in.(2,3,'+SEASON+')':'eq.'+SEASON)+q+'&limit=500',{headers:rankHdr(),cache:'no-store'});
+  const get=cols=>fetch(RANK.url+'/rest/v1/scores?select='+cols+'&season='+(tab===0&&SEASON<5?'in.(2,3,'+SEASON+')':'eq.'+SEASON)+q+'&limit=500',{headers:rankHdr(),cache:'no-store'});
   get('nickname,wave,cleared,clear_time,score,kills'+(pidOk?',pid':'')).then(x=>{if(!x.ok&&pidOk&&x.status===400){return get('nickname,wave,cleared,clear_time,score,kills');}return x;})
    .then(x=>x.ok?x.json():x.text().then(t=>Promise.reject(x.status+' '+t.slice(0,60)))).then(d=>{const seen=new Set(),out=[];for(const r of d){const key='n:'+r.nickname;if(seen.has(key))continue;seen.add(key);out.push(r);if(out.length>=100)break;}if(tab===rankTab)rankList=out;rankLoading=false;if(tab!==rankTab)loadRank();})
    .catch(er=>{rankErr='불러오기 실패: '+(typeof er==='string'?er:'인터넷 연결');rankLoading=false;});}
@@ -2365,6 +2368,7 @@ function drawRank(){
   rankUI.tabs=[];const tL0=120,tA0=W-210-tL0,tw=Math.min(88,(tA0-24)/5),tf=Math.round(Math.min(15,tw/5));['타임어택','점수','섬광 러시','학교 대항','2인전'].forEach((l,i)=>{const r={x:tL0+tA0/2-(5*tw+24)/2+i*(tw+6),y:14,w:tw,h:38};rankUI.tabs.push(r);const on=rankTab===i;rrect(r.x,r.y,r.w,r.h,10);ctx.fillStyle=on?'rgba(200,140,255,0.28)':'rgba(255,255,255,0.04)';ctx.fill();ctx.strokeStyle=on?'#d9b8ff':'rgba(255,255,255,0.2)';ctx.lineWidth=1.5;ctx.stroke();txt(l,r.x+r.w/2,r.y+r.h/2,tf,on?'#fff':'rgba(255,255,255,0.55)',900);});
   const nb={x:W-200,y:14,w:186,h:38};rankUI.nick=nb;rrect(nb.x,nb.y,nb.w,nb.h,10);ctx.fillStyle='rgba(200,140,255,0.12)';ctx.fill();ctx.strokeStyle='rgba(200,140,255,0.6)';ctx.lineWidth=1.5;ctx.stroke();
   txt(nick?'닉네임: '+nick:'닉네임 정하기',nb.x+nb.w/2,nb.y+nb.h/2,13,'#fff',800);
+  if(rankTab<3)txt(seasonTxt(),W/2,60,11,'rgba(255,224,150,0.8)',700);
   if(!rankOn()){txt('랭킹 서버 준비 중',W/2,H/2,18,'rgba(255,255,255,0.7)',800);return;}
   if(rankErr){txt(rankErr,W/2,H/2,Math.min(16,W/rankErr.length*1.6),'#ff8da6',800);return;}
   if(!rankList){txt('불러오는 중...',W/2,H/2,16,'rgba(255,255,255,0.7)',700);return;}
