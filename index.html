@@ -148,7 +148,7 @@ let tut=null,tutForce=false,tutSkipR=null,trial=null;
 let dly=null,echoes=[],dSt=null,dRes=null,dBoard=null,dBoardDay='',dTag='',dLoading=false;
 let spMet=[],spUltK=[];const spSky={a:0,t:9,x:0,y:0,st:[],neb:[]};
 let waves2=[],realDt=0,hitstop=0,trauma=0,ts=1,flashT=0,hurtFlash=0,overT=0,camX=AW/2,camY=AH/2,time=0,bannerT=0,bannerText='',strikeFlash=0;
-const VERSION='1127.152';
+const VERSION='1127.153';
 const WCOIN=60,RCOIN_N=3,RCOIN_MAX=600;const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};const rcLeft=()=>{const r=META.rd||{};return r.d===today()?Math.max(0,RCOIN_N-(r.n||0)):RCOIN_N;};let overBtns=null,quitRun=false,rcUsed=false;let hitSrc='',runT=0,endless=false,clearBonus=0,clrW=0,clrK=0;const BOSS_NAMES=['검은 파수꾼','붉은 포격수','심연의 파수꾼'];
 let ult=null,mines=[];const ultMax=()=>U.ultFast?75:100,ultN=()=>rush?4:U.ultMore?8:6;
 const SKINS=[{id:'flash',name:'섬광',price:0,col:'#bff8ff'},{id:'ghost',name:'잔상',price:4000,col:'#8a6cff'},{id:'ink',name:'먹물',price:4000,col:'#e8e8ee'},
@@ -2383,7 +2383,7 @@ function drawTitle(){
   txt(META.cleared?'클리어 ✓  최고 '+fmtT(META.bestClear):'목표: 웨이브 15 보스 처치',W/2,cy+H*0.17,Math.round(H*0.032),META.cleared?'#ffe066':'rgba(255,224,102,0.8)',800);
   txt('FLASH COUNTER',W/2,cy+H*0.12,Math.round(H*0.035),'rgba(200,240,255,0.6)',700);
   const fs=Math.round(clamp(H*0.036,12,17));let y=H*0.485;
-  {const NOTE=[...(rpSale()?['🔥 사신 세트 65% 파격 할인! 100,000 → 35,000 · 12/5까지 (D-'+rpDLeft()+')']:[]),'⚔ 일일 보스 추가: 매일 다른 보스 · 빨리 잡으면 1~3등 코인 보상 · 오른쪽 위 버튼','🏆 2인전 랭킹 추가: 랭킹 → 2인전 탭 · 둘이 같이 깬 시간 기록','🏫 학교 선택 추가: 오른쪽 위 버튼 · 랭킹에 학교 대항 탭','🤝 2인전 추가 (테스트): 둘이 같이 웨이브 15까지 · 오른쪽 위 버튼'].slice(0,7);
+  {const NOTE=['🏆 시즌 2: 12/7 ~ 12/20 · 이후 2주마다 새 시즌','🏛 랭킹 명예의 전당 탭 · 닉네임 누르면 프로필','🧣 시즌 보상 목도리 4종 (상점 › 장식)','💎 에메랄드 추가: 랭커 보상 · 첫 지급 12/21','🪙 기본 스킨 · 트레일 가격 조정'];
     const bw=Math.min(W-40,fs*26),bh=fs*1.28*NOTE.length+fs*2.1,bx=W/2-bw/2;rrect(bx,y-fs*0.6,bw,bh,10);ctx.fillStyle='rgba(255,224,102,0.07)';ctx.fill();ctx.strokeStyle='rgba(255,224,102,0.35)';ctx.lineWidth=1;ctx.stroke();
     txt('업데이트 공지',W/2,y+fs*0.3,fs,'#ffe066',900);y+=fs*1.7;
     for(const l of NOTE){const hot=l.startsWith('🔥');txt('· '+l,bx+fs,y,Math.round(fs*0.82),hot?`rgba(255,${120+60*(0.5+0.5*Math.sin(time*5))|0},160,1)`:'rgba(255,255,255,0.85)',hot?900:600,'left');y+=fs*1.28;}y=y-fs*0.4;}
