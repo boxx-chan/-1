@@ -148,7 +148,7 @@ let tut=null,tutForce=false,tutSkipR=null,trial=null;
 let dly=null,echoes=[],dSt=null,dRes=null,dBoard=null,dBoardDay='',dTag='',dLoading=false;
 let spMet=[],spUltK=[];const spSky={a:0,t:9,x:0,y:0,st:[],neb:[]};
 let waves2=[],realDt=0,hitstop=0,trauma=0,ts=1,flashT=0,hurtFlash=0,overT=0,camX=AW/2,camY=AH/2,time=0,bannerT=0,bannerText='',strikeFlash=0;
-const VERSION='1127.146';
+const VERSION='1127.147';
 const WCOIN=60,RCOIN_N=3,RCOIN_MAX=600;const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};const rcLeft=()=>{const r=META.rd||{};return r.d===today()?Math.max(0,RCOIN_N-(r.n||0)):RCOIN_N;};let overBtns=null,quitRun=false,rcUsed=false;let hitSrc='',runT=0,endless=false,clearBonus=0,clrW=0,clrK=0;const BOSS_NAMES=['검은 파수꾼','붉은 포격수','심연의 파수꾼'];
 let ult=null,mines=[];const ultMax=()=>U.ultFast?75:100,ultN=()=>rush?4:U.ultMore?8:6;
 const SKINS=[{id:'flash',name:'섬광',price:0,col:'#bff8ff'},{id:'ghost',name:'잔상',price:500,col:'#8a6cff'},{id:'ink',name:'먹물',price:1200,col:'#e8e8ee'},
@@ -284,7 +284,7 @@ function postRec(r){nickTaken=false;if(xmas){pendRec=null;recMsg='이벤트 모�
   fetch(RANK.url+'/rest/v1/rpc/submit_score',{method:'POST',headers:rankHdr(),body:JSON.stringify(body)})
    .then(async x=>{const t=await x.text();let v=t;try{v=JSON.parse(t)}catch(e){}if(!x.ok&&t.includes('nick_taken')){pendRec=r;nickTaken=true;recMsg='닉네임이 이미 사용 중이에요 · 바꾸고 다시 등록';}else if(!x.ok)recMsg='랭킹 등록 실패 ('+x.status+')';else recMsg=v==='ok'?'랭킹 등록 완료 ('+nick+')':recFail(v);rankList=null;}).catch(()=>{recMsg='랭킹 등록 실패 (인터넷 확인)';});}
 function makeRec(){const cl=clearTimeRec!==null;return{season:SEASON,wave:Math.max(1,Math.min(999,wave)),cleared:cl,clear_time:cl?Math.max(60,Math.round(clearTimeRec)):null,score:Math.max(0,Math.round(score)),kills,mode:rush?'rush':'main',run:runId};}
-function loadRank(){if(!rankOn()||rankLoading)return;if(!clanMap)loadClans(()=>{if(rankTab===3){rankList=null;rankLoading=false;loadRank();}});
+function loadRank(){if(!rankOn()||rankLoading)return;if(rankTab===5){rankLoading=true;rankErr='';fetch(RANK.url+'/rest/v1/season_hof?select=season,ladder,rank,tier,nick,val&order=season.desc,rank.asc&limit=500',{headers:rankHdr(),cache:'no-store'}).then(x=>x.ok?x.json():Promise.reject(x.status)).then(d=>{const by={};for(const r of d)(by[r.season]=by[r.season]||{season:r.season,time:[],score:[]})[r.ladder==='time'?'time':'score'].push(r);const L=Object.values(by).sort((a,b)=>b.season-a.season);if(rankTab===5){rankList=L;hofI=0;}rankLoading=false;}).catch(e=>{rankErr='불러오기 실패: '+e;rankLoading=false;});return;}if(!clanMap)loadClans(()=>{if(rankTab===3){rankList=null;rankLoading=false;loadRank();}});
   if(rankTab===3){if(!clanMap){return;}rankLoading=true;rankErr='';
     const gj=u=>fetch(RANK.url+'/rest/v1/scores?'+u,{headers:rankHdr(),cache:'no-store'}).then(x=>x.ok?x.json():Promise.reject(x.status));
     Promise.all([gj('select=nickname,score,pid&season=eq.'+SEASON+'&mode=eq.main&order=score.desc&limit=1000'),fetch(RANK.url+'/rest/v1/rpc/player_names',{method:'POST',headers:rankHdr(),body:'{}',cache:'no-store'}).then(x=>x.ok?x.json():gj('select=pid,nickname&pid=not.is.null&limit=5000')).catch(()=>[])]).then(([d,dn])=>{
@@ -384,7 +384,7 @@ function menuTap(x,y){
   if(state==='dlobby'){dLobbyTap(x,y);return;}
   if(state==='dmis'){dmTap(x,y);return;}
   if(state==='inst'){if(x===undefined||inR(x,y,instBack))state='settings';return;}
-  if(state==='rank'){if(x===undefined||inR(x,y,rankUI.back)){state='title';return;}if(inR(x,y,rankUI.nick)){askNick(()=>{});return;}for(let i=0;i<rankUI.tabs.length;i++)if(inR(x,y,rankUI.tabs[i])&&(rankTab!==i||clanView)){const keep=i===3&&rankTab===3&&rankList;rankTab=i;clanView=null;if(!keep)rankList=null;rankScroll=0;rankErr='';if(!rankList)loadRank();return;}
+  if(state==='rank'){if(x===undefined||inR(x,y,rankUI.back)){state='title';return;}if(inR(x,y,rankUI.nick)){askNick(()=>{});return;}if(rankTab===5&&rankUI.hof){if(rankUI.hof.prev&&inR(x,y,rankUI.hof.prev)){hofI++;return;}if(rankUI.hof.next&&inR(x,y,rankUI.hof.next)){hofI--;return;}}for(let i=0;i<rankUI.tabs.length;i++)if(inR(x,y,rankUI.tabs[i])&&(rankTab!==i||clanView)){const keep=i===3&&rankTab===3&&rankList;rankTab=i;clanView=null;if(!keep)rankList=null;rankScroll=0;rankErr='';if(!rankList)loadRank();return;}
     if(rankTab===3&&rankList){if(clanView){if(rankUI.clanBack&&inR(x,y,rankUI.clanBack)){clanView=null;rankScroll=0;}}else if(rankUI.clanRows)for(const r of rankUI.clanRows)if(inR(x,y,r)){clanView=r.clan;rankScroll=0;break;}}return;}
   if(state==='acct'){acctTap(x,y);return;}
   if(state==='settings'){if(x===undefined||inR(x,y,setUI.back)){state='title';return;}if(inR(x,y,helpBtnR)){state='help';helpPage=0;return;}if(inR(x,y,acctBtnR)){state='acct';return;}if(inR(x,y,iosBtnR)){instKind='ios';state='inst';return;}if(inR(x,y,andBtnR)){instKind='and';state='inst';return;}if(inR(x,y,qaBtnR)){qaPend=true;return;}if(gfxBtnR&&inR(x,y,gfxBtnR)){setGfx();return;}return;}
@@ -2366,15 +2366,35 @@ function drawClanSel(){drawBg();ctx.fillStyle='rgba(5,7,15,0.7)';ctx.fillRect(0,
   txt('목록에 없으면 \'우리 학교가 없어요\'를 눌러 학교 이름을 보내 주세요 · 많이 요청된 학교부터 추가해요',W/2,y0+bhT+22,Math.round(clamp(H*0.03,11,13)),'rgba(255,180,220,0.8)',700);
   if(clanMsg&&time<clanMsgT)txt(clanMsg,W/2,y0+bhT+46,15,clanMsg.includes('실패')||clanMsg.includes('한 번')?'#ff8da6':'#8ff',800);}
 function drawRenMsg(){if(time<renUntil)txt(renMsg,W/2,H-14,13,renMsg.includes('실패')?'#ff8da6':'#8ff',800);}
+let hofI=0;
+const TIER_K={king:0,kingslayer:1,grandmaster:2,master:3},TIER_KO=['킹','킹슬레이어','그랜드마스터','마스터'],TIER_C=['#ffe066','#ff8da6','#d9b8ff','#8fd0ff'];
+function drawHof(){const L=rankList;rankUI.hof={};
+  if(!L.length){txt('🏆 명예의 전당',W/2,H/2-30,22,'#ffe066',900);txt('베타 시즌 1 랭커는 12월 7일 0시 10분에 여기 기록돼요',W/2,H/2+6,15,'rgba(255,255,255,0.8)',700);txt('시즌이 끝날 때마다 점수·타임어택 상위권이 영원히 남아요',W/2,H/2+30,12,'rgba(255,255,255,0.5)',700);return;}
+  hofI=clamp(hofI,0,L.length-1);const o=L[hofI];
+  txt('베타 시즌 '+(o.season-3),W/2,80,18,'#ffe066',900);
+  if(hofI<L.length-1){const r={x:W/2-200,y:64,w:44,h:32};rankUI.hof.prev=r;txt('‹ 이전',r.x+r.w/2,r.y+r.h/2,13,'rgba(255,255,255,0.7)',800);}
+  if(hofI>0){const r={x:W/2+156,y:64,w:44,h:32};rankUI.hof.next=r;txt('다음 ›',r.x+r.w/2,r.y+r.h/2,13,'rgba(255,255,255,0.7)',800);}
+  const top=104,colW=(W-48)/2;[['타임어택',o.time,1],['점수',o.score,0]].forEach(([nm,rows,isT],c)=>{const x0=16+c*(colW+16);
+    rrect(x0,top,colW,H-top-10,12);ctx.fillStyle='rgba(255,255,255,0.04)';ctx.fill();ctx.strokeStyle='rgba(255,224,150,0.25)';ctx.lineWidth=1;ctx.stroke();
+    txt(nm,x0+colW/2,top+16,14,'#ffe9a8',900);
+    const rh=clamp((H-top-40)/Math.max(7,rows.length),18,40),fs=Math.round(clamp(rh*0.42,11,16));
+    rows.forEach((r,i)=>{const y=top+34+rh*(i+0.5),ti=TIER_K[r.tier]??3,tm=TIER_IMG[ti];
+      if(i%2===0){ctx.fillStyle='rgba(255,255,255,0.03)';ctx.fillRect(x0+6,y-rh/2+1,colW-12,rh-2);}
+      txt(String(r.rank),x0+22,y,fs,TIER_C[ti],900);
+      if(tm&&tm.complete&&tm.naturalWidth){const kh=Math.round(rh*0.85),kw=Math.round(kh*tm.naturalWidth/tm.naturalHeight);ctx.drawImage(tm,x0+52-kw/2,y-kh/2,kw,kh);}
+      txt(r.nick||'이름없음',x0+76,y,fs,'#fff',800,'left');
+      txt(isT?Math.floor(r.val/60)+':'+String(Math.floor(r.val%60)).padStart(2,'0'):Number(r.val).toLocaleString(),x0+colW-14,y,fs,isT?'#5ff4ff':'#ffe066',800,'right');});
+    if(!rows.length)txt('기록 없음',x0+colW/2,top+70,13,'rgba(255,255,255,0.45)',700);});}
 const TIER_IMG=['king','kingslayer','grandmaster','master'].map(n=>{const m=new Image();m.src='img/tiers/'+n+'.webp';return m;});
 const TIER_OF=i=>i<1?0:i<3?1:i<5?2:i<7?3:-1; // 100명 미만 표: 킹1 킹슬2~3 그마4~5 마스터6~7 (형 11-28)
 function drawRank(){
   drawBg();ctx.fillStyle='rgba(5,7,15,0.7)';ctx.fillRect(0,0,W,H);
   const bk={x:14,y:14,w:96,h:38};rankUI.back=bk;rrect(bk.x,bk.y,bk.w,bk.h,10);ctx.fillStyle='rgba(255,255,255,0.06)';ctx.fill();ctx.strokeStyle='rgba(255,255,255,0.3)';ctx.lineWidth=1.5;ctx.stroke();txt('← 뒤로',bk.x+bk.w/2,bk.y+bk.h/2,14,'#fff',800);
-  rankUI.tabs=[];const tL0=120,tA0=W-210-tL0,tw=Math.min(88,(tA0-24)/5),tf=Math.round(Math.min(15,tw/5));['타임어택','점수','섬광 러시','학교 대항','2인전'].forEach((l,i)=>{const r={x:tL0+tA0/2-(5*tw+24)/2+i*(tw+6),y:14,w:tw,h:38};rankUI.tabs.push(r);const on=rankTab===i;rrect(r.x,r.y,r.w,r.h,10);ctx.fillStyle=on?'rgba(200,140,255,0.28)':'rgba(255,255,255,0.04)';ctx.fill();ctx.strokeStyle=on?'#d9b8ff':'rgba(255,255,255,0.2)';ctx.lineWidth=1.5;ctx.stroke();txt(l,r.x+r.w/2,r.y+r.h/2,tf,on?'#fff':'rgba(255,255,255,0.55)',900);});
+  rankUI.tabs=[];const tL0=120,tA0=W-210-tL0,tw=Math.min(88,(tA0-30)/6),tf=Math.round(Math.min(15,tw/5));['타임어택','점수','섬광 러시','학교 대항','2인전','명예의 전당'].forEach((l,i)=>{const r={x:tL0+tA0/2-(6*tw+30)/2+i*(tw+6),y:14,w:tw,h:38};rankUI.tabs.push(r);const on=rankTab===i;rrect(r.x,r.y,r.w,r.h,10);ctx.fillStyle=on?'rgba(200,140,255,0.28)':'rgba(255,255,255,0.04)';ctx.fill();ctx.strokeStyle=on?'#d9b8ff':'rgba(255,255,255,0.2)';ctx.lineWidth=1.5;ctx.stroke();txt(l,r.x+r.w/2,r.y+r.h/2,Math.min(tf,Math.floor((tw-6)/l.length)),on?'#fff':i===5?'rgba(255,224,150,0.8)':'rgba(255,255,255,0.55)',900);});
   const nb={x:W-200,y:14,w:186,h:38};rankUI.nick=nb;rrect(nb.x,nb.y,nb.w,nb.h,10);ctx.fillStyle='rgba(200,140,255,0.12)';ctx.fill();ctx.strokeStyle='rgba(200,140,255,0.6)';ctx.lineWidth=1.5;ctx.stroke();
   txt(nick?'닉네임: '+nick:'닉네임 정하기',nb.x+nb.w/2,nb.y+nb.h/2,13,'#fff',800);
   if(rankTab<3)txt(seasonTxt(),W/2,60,11,'rgba(255,224,150,0.8)',700);
+  if(rankTab===5&&rankList&&!rankErr&&rankOn()){drawHof();return;}
   if(!rankOn()){txt('랭킹 서버 준비 중',W/2,H/2,18,'rgba(255,255,255,0.7)',800);return;}
   if(rankErr){txt(rankErr,W/2,H/2,Math.min(16,W/rankErr.length*1.6),'#ff8da6',800);return;}
   if(!rankList){txt('불러오는 중...',W/2,H/2,16,'rgba(255,255,255,0.7)',700);return;}
