@@ -148,7 +148,7 @@ let tut=null,tutForce=false,tutSkipR=null,trial=null;
 let dly=null,echoes=[],dSt=null,dRes=null,dBoard=null,dBoardDay='',dTag='',dLoading=false;
 let spMet=[],spUltK=[];const spSky={a:0,t:9,x:0,y:0,st:[],neb:[]};
 let waves2=[],realDt=0,hitstop=0,trauma=0,ts=1,flashT=0,hurtFlash=0,overT=0,camX=AW/2,camY=AH/2,time=0,bannerT=0,bannerText='',strikeFlash=0;
-const VERSION='1127.155';
+const VERSION='1127.156';
 const WCOIN=60,RCOIN_N=3,RCOIN_MAX=600;const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};const rcLeft=()=>{const r=META.rd||{};return r.d===today()?Math.max(0,RCOIN_N-(r.n||0)):RCOIN_N;};let overBtns=null,quitRun=false,rcUsed=false;let hitSrc='',runT=0,endless=false,clearBonus=0,clrW=0,clrK=0;const BOSS_NAMES=['검은 파수꾼','붉은 포격수','심연의 파수꾼'];
 let ult=null,mines=[];const ultMax=()=>U.ultFast?75:100,ultN=()=>rush?4:U.ultMore?8:6;
 const SKINS=[{id:'flash',name:'섬광',price:0,col:'#bff8ff'},{id:'ghost',name:'잔상',price:4000,col:'#8a6cff'},{id:'ink',name:'먹물',price:4000,col:'#e8e8ee'},
@@ -2218,7 +2218,7 @@ function drawUnique(){drawBg();const top=58;shopUI.tabs=[];shopUI.cards=[];shopU
 function legSel(){const id=LEG[pv.li|0];if(id!=='soon'){pv.tab='s';if(pv.sel!==id){pv.sel=id;pvReset();}}}
 const COS=[['t_king',0],['t_kingslayer',1],['t_grandmaster',2],['t_master',3]];let MYCOS={},myCosT=-1e9;
 function loadMyCos(){if(isGMp(pid))COS.forEach(([id])=>{MYCOS[id]=MYCOS[id]||'GM';});if(!rankOn()||!pid||performance.now()-myCosT<30000)return;myCosT=performance.now();
-  fetch(RANK.url+'/rest/v1/season_hof?select=season,ladder,rank,tier&pid=eq.'+encodeURIComponent(pid)+'&order=season.asc',{headers:rankHdr(),cache:'no-store'}).then(x=>x.ok?x.json():[]).then(d=>{for(const h of d||[]){const id='t_'+h.tier;if(CAPES[id]&&(!MYCOS[id]||MYCOS[id]==='GM'))MYCOS[id]='베타 시즌 '+(h.season-3)+' '+TIER_KO[TIER_K[h.tier]];}}).catch(()=>{});}
+  fetch(RANK.url+'/rest/v1/season_hof?select=season,ladder,rank,tier&pid=eq.'+encodeURIComponent(pid)+'&order=season.asc',{headers:rankHdr(),cache:'no-store'}).then(x=>x.ok?x.json():[]).then(d=>{for(const h of d||[]){const t0=TIER_K[h.tier];if(t0===undefined)continue;for(let t=t0;t<4;t++){const id=COS[t][0];if(!MYCOS[id]||MYCOS[id]==='GM')MYCOS[id]='베타 시즌 '+(h.season-3)+' '+TIER_KO[t0];}}if(!(META.cape||'').startsWith('t_'))pv.cosSel=null;}).catch(()=>{});}
 function cosIcon(id,cx,cy,s){const C=CAPES[id];ctx.lineJoin='round';ctx.fillStyle=C.fill;ctx.strokeStyle=C.edge;ctx.lineWidth=Math.max(1.5,s*0.09);
   rrect(cx-s*0.62,cy-s*0.42,s*1.24,s*0.26,s*0.13);ctx.fill();ctx.stroke();
   for(const [dx,L] of [[-0.18,1.05],[0.16,0.8]]){ctx.beginPath();ctx.moveTo(cx+s*(dx-0.11),cy-s*0.2);ctx.lineTo(cx+s*(dx+0.11),cy-s*0.2);ctx.lineTo(cx+s*(dx+0.08+dx*0.3),cy-s*0.2+s*L*0.62);ctx.lineTo(cx+s*(dx-0.1+dx*0.3),cy-s*0.2+s*L*0.62);ctx.closePath();ctx.fill();ctx.stroke();
@@ -2226,7 +2226,7 @@ function cosIcon(id,cx,cy,s){const C=CAPES[id];ctx.lineJoin='round';ctx.fillStyl
 let cosPP=null,cosCape=null,cosLT=0;
 const cosM={};function cosMini(id,x,y,sc){let m=cosM[id];if(!m)m=cosM[id]={pp:{x:0,y:0,r:15,vx:0,vy:-60,face:-Math.PI/2},cape:null,lt:time};const dt=Math.min(0.05,Math.max(0,time-m.lt));m.lt=time;m.pp.vx=Math.sin(time*1.1+id.length)*8;
   ctx.save();ctx.translate(x,y);ctx.scale(sc,sc);const sv=cape;cape=m.cape;updCape(m.pp,dt);m.cape=cape;ctx.fillStyle='rgba(95,244,255,0.22)';ctx.beginPath();ctx.arc(0,0,15,0,TAU);ctx.fill();drawScarfTails(m.pp,id);drawScarfBand(m.pp,id);cape=sv;ctx.restore();}
-function drawCos(top){const px0=14,pw=W*0.42-14,py0=top,ph=H-top-74,sel=pv.cosSel||META.cape&&CAPES[META.cape]&&META.cape.startsWith('t_')&&META.cape||'t_king';pv.cosSel=sel;
+function drawCos(top){const px0=14,pw=W*0.42-14,py0=top,ph=H-top-74,sel=pv.cosSel||META.cape&&CAPES[META.cape]&&META.cape.startsWith('t_')&&META.cape||(COS.find(c=>MYCOS[c[0]])||COS[0])[0];pv.cosSel=sel;
   ctx.save();rrect(px0,py0,pw,ph,12);ctx.fillStyle='rgba(5,7,15,0.9)';ctx.fill();ctx.strokeStyle='rgba(120,200,255,0.2)';ctx.lineWidth=1;ctx.stroke();ctx.clip();
   const sc=Math.min(pw/330,ph/250)*2.4;ctx.translate(px0+pw/2,py0+ph*0.42);ctx.scale(sc,sc);
   const dt=Math.min(0.05,Math.max(0,time-cosLT));cosLT=time;if(!cosPP){cosPP={x:0,y:0,r:15,vx:0,vy:-60,face:-Math.PI/2};}cosPP.vx=Math.sin(time*1.3)*8;
