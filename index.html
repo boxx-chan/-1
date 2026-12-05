@@ -148,7 +148,7 @@ let tut=null,tutForce=false,tutSkipR=null,trial=null;
 let dly=null,echoes=[],dSt=null,dRes=null,dBoard=null,dBoardDay='',dTag='',dLoading=false;
 let spMet=[],spUltK=[];const spSky={a:0,t:9,x:0,y:0,st:[],neb:[]};
 let waves2=[],realDt=0,hitstop=0,trauma=0,ts=1,flashT=0,hurtFlash=0,overT=0,camX=AW/2,camY=AH/2,time=0,bannerT=0,bannerText='',strikeFlash=0;
-const VERSION='1127.156';
+const VERSION='1127.157';
 const WCOIN=60,RCOIN_N=3,RCOIN_MAX=600;const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};const rcLeft=()=>{const r=META.rd||{};return r.d===today()?Math.max(0,RCOIN_N-(r.n||0)):RCOIN_N;};let overBtns=null,quitRun=false,rcUsed=false;let hitSrc='',runT=0,endless=false,clearBonus=0,clrW=0,clrK=0;const BOSS_NAMES=['검은 파수꾼','붉은 포격수','심연의 파수꾼'];
 let ult=null,mines=[];const ultMax=()=>U.ultFast?75:100,ultN=()=>rush?4:U.ultMore?8:6;
 const SKINS=[{id:'flash',name:'섬광',price:0,col:'#bff8ff'},{id:'ghost',name:'잔상',price:4000,col:'#8a6cff'},{id:'ink',name:'먹물',price:4000,col:'#e8e8ee'},
@@ -2115,10 +2115,14 @@ function drawBg(){ctx.fillStyle='#070a14';ctx.fillRect(0,0,W,H);
   for(let x=-40+off;x<W;x+=40){ctx.moveTo(x,0);ctx.lineTo(x,H);}for(let y=0;y<H;y+=40){ctx.moveTo(0,y);ctx.lineTo(W,y);}ctx.stroke();}
 let rpOwners=null,rpOwnT=-1e9,rpOwnBusy=false;
 function loadRpOwners(){if(rpOwnBusy||!rankOn()||performance.now()-rpOwnT<60000)return;rpOwnBusy=true;rpOwnT=performance.now();fetch(RANK.url+'/rest/v1/rpc/reaper_owners',{method:'POST',headers:rankHdr(),body:'{}',cache:'no-store'}).then(x=>x.ok?x.json():null).then(d=>{if(Array.isArray(d))rpOwners=d.map(r=>r.nickname||'이름없음');rpOwnBusy=false;}).catch(()=>{rpOwnBusy=false;});}
+let plOwners=null,plOwnT=-1e9,plOwnBusy=false;
+function drawPlOwners(cx,y,maxW){if(!plOwnBusy&&rankOn()&&performance.now()-plOwnT>=60000){plOwnBusy=true;plOwnT=performance.now();fetch(RANK.url+'/rest/v1/rpc/pearl_owners',{method:'POST',headers:rankHdr(),body:'{}',cache:'no-store'}).then(x=>x.ok?x.json():null).then(d=>{if(Array.isArray(d))plOwners=d.map(r=>r.nickname||'이름없음');plOwnBusy=false;}).catch(()=>{plOwnBusy=false;});}
+  if(!plOwners)return;const n=plOwners.length;if(!n){txt('✦ 아직 주인이 없어요 · 첫 번째 주인이 되어보세요',cx,y,12,'#bfefff',800);return;}
+  txt('✦ 현재 '+n+'명 보유 중..',cx,y,13,'#bfefff',900);let l=plOwners.slice(0,5).join(', ');ctx.font=`700 11px ${FONT}`;while(ctx.measureText(l).width>maxW&&l.length>6)l=l.slice(0,-2)+'…';txt(l,cx,y+16,11,'rgba(191,239,255,0.85)',700);}
 function drawRpOwners(cx,y,maxW){loadRpOwners();if(!rpOwners)return;const n=rpOwners.length;
   if(!n){txt('💀 아직 주인이 없어요 · 첫 번째 주인이 되어보세요',cx,y,12,'#c9a8ff',800);return;}
   txt('💀 현재 '+n+'명 보유 중..',cx,y,13,'#c9a8ff',900);
-  let l='선착순: '+rpOwners.slice(0,5).join(', ');ctx.font=`700 11px ${FONT}`;while(ctx.measureText(l).width>maxW&&l.length>6)l=l.slice(0,-2)+'…';
+  let l=rpOwners.slice(0,5).join(', ');ctx.font=`700 11px ${FONT}`;while(ctx.measureText(l).width>maxW&&l.length>6)l=l.slice(0,-2)+'…';
   txt(l,cx,y+16,11,'rgba(201,168,255,0.85)',700);}
 let LEG=['reaper','spear'];function legUpd(){LEG=['reaper','spear'];}// 펄: 출시 전 — 가진 계정(형 GM)만 전설 탭에 보임 (11-29)
 function drawTrialBtn(){if(pv.cat==='U'||(pv.cat==='L'&&LEG[pv.li|0]==='soon'))return;const A=shopUI.act,r=pv.cat==='L'&&A?{x:A.x-112,y:A.y+(A.h-30)/2,w:100,h:30}:{x:W-114,y:46,w:100,h:30};shopUI.trial=r;const pu=0.5+0.5*Math.sin(time*4);
@@ -2168,6 +2172,7 @@ function drawLegend(){drawBg();const top=58;shopUI.tabs=[];shopUI.cards=[];
   else if(id==='spear'){const k=skinById('spear'),own=ownS('spear'),eq=META.eq==='spear',can=META.coins>=k.price;
     txt('Pearl',icx,y,Math.round(clamp(h*0.11,24,38)),'#dff8ff',900);y+=Math.round(clamp(h*0.1,26,36));
     for(const l of ['별빛 창 + 전용 트레일','회전 베기 · 3타 별 찌르기','처치 시 별 · 모든 모션 전용 이펙트']){txt(l,icx,y,12,'rgba(215,245,255,0.8)',700);y+=17;}
+    y+=6;drawPlOwners(icx,y,iw);y+=34;
     const act={x:icx-Math.min(100,iw/2),y:Math.max(y+10,y0+h-58),w:Math.min(200,iw),h:46};shopUI.act=act;rrect(act.x,act.y,act.w,act.h,10);
     ctx.fillStyle=eq?'rgba(255,255,255,0.06)':own?'rgba(80,190,255,0.3)':can?`rgba(255,224,102,${0.25+0.12*pu})`:'rgba(255,255,255,0.06)';ctx.fill();ctx.strokeStyle=eq?'rgba(255,255,255,0.2)':own?'#9eeaff':can?'#ffe066':'rgba(255,224,102,0.4)';ctx.lineWidth=2;ctx.stroke();
     txt(eq?'장착중':own?'장착하기':'구매  ◆ '+k.price.toLocaleString(),act.x+act.w/2,act.y+act.h/2,17,eq?'rgba(255,255,255,0.5)':own?'#dff8ff':can?'#ffe066':'rgba(255,224,102,0.6)',800);}
