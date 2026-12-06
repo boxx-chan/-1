@@ -148,7 +148,7 @@ let tut=null,tutForce=false,tutSkipR=null,trial=null;
 let dly=null,echoes=[],dSt=null,dRes=null,dBoard=null,dBoardDay='',dTag='',dLoading=false;
 let spMet=[],spUltK=[];const spSky={a:0,t:9,x:0,y:0,st:[],neb:[]};
 let waves2=[],realDt=0,hitstop=0,trauma=0,ts=1,flashT=0,hurtFlash=0,overT=0,camX=AW/2,camY=AH/2,time=0,bannerT=0,bannerText='',strikeFlash=0;
-const VERSION='1127.158';
+const VERSION='1127.159';
 const WCOIN=60,RCOIN_N=3,RCOIN_MAX=600;const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};const rcLeft=()=>{const r=META.rd||{};return r.d===today()?Math.max(0,RCOIN_N-(r.n||0)):RCOIN_N;};let overBtns=null,quitRun=false,rcUsed=false;let hitSrc='',runT=0,endless=false,clearBonus=0,clrW=0,clrK=0;const BOSS_NAMES=['검은 파수꾼','붉은 포격수','심연의 파수꾼'];
 let ult=null,mines=[];const ultMax=()=>U.ultFast?75:100,ultN=()=>rush?4:U.ultMore?8:6;
 const SKINS=[{id:'flash',name:'섬광',price:0,col:'#bff8ff'},{id:'ghost',name:'잔상',price:4000,col:'#8a6cff'},{id:'ink',name:'먹물',price:4000,col:'#e8e8ee'},
@@ -308,7 +308,7 @@ let rkDrag=null,dlScroll=0,dlDrag=null;addEventListener('wheel',e=>{if(state==='
 let clanView=null,rankScroll=0,nickCb=null,nickAsked=false,rankTab=0;
 function fitNick(){const b=document.getElementById('nickBox'),vv=window.visualViewport;if(!b||b.style.display!=='flex'||!vv)return;b.style.top=vv.offsetTop+'px';b.style.height=vv.height+'px';}
 if(window.visualViewport){visualViewport.addEventListener('resize',fitNick);visualViewport.addEventListener('scroll',fitNick);}
-let nickForce=false,nickOnClose=null;function askNick(cb,force){nickForce=!!force;document.getElementById('nickSub').textContent=nickForce?'1~12자 · 랭킹과 학교 명단에 표시돼요':'1~12자 · 랭킹에 표시돼요 · 취소하면 기록이 안 올라가요';document.getElementById('nickNo').style.display=nickForce?'none':'';document.getElementById('nickG').style.display=nickForce?'':'none';nickCb=cb;const b=document.getElementById('nickBox'),i=document.getElementById('nickIn');i.value=nick;b.style.display='flex';fitNick();setTimeout(()=>{try{i.focus()}catch(e){}fitNick();},50);}
+let nickForce=false,nickOnClose=null,nickPostRun=false;function askNick(cb,force){nickForce=!!force;document.getElementById('nickSub').textContent=nickForce?'1~12자 · 랭킹과 학교 명단에 표시돼요':'1~12자 · 랭킹에 표시돼요 · 취소하면 기록이 안 올라가요';document.getElementById('nickNo').style.display=nickForce?'none':'';document.getElementById('nickG').style.display=nickForce?'':'none';nickCb=cb;const b=document.getElementById('nickBox'),i=document.getElementById('nickIn');i.value=nick;b.style.display='flex';fitNick();setTimeout(()=>{try{i.focus()}catch(e){}fitNick();},50);}
 let nickBusy=false,nickTaken=false;
 function closeNick(ok){const v=cleanNick(document.getElementById('nickIn').value).replace(CROWN_RE,''),er=document.getElementById('nickErr');if(ok&&!v)return;
   if(ok&&rankOn()&&ptok){if(nickBusy)return;nickBusy=true;er.textContent='확인 중...';
@@ -670,7 +670,7 @@ function updateTut(dt){
 }
 function endTut(){tut=null;tutMark();enemies=[];markers=[];bullets=[];mines=[];
   score=0;kills=0;flashes=0;combo=0;comboT=0;maxCombo=0;runT=0;waveHurt=false;
-  const p=P;p.ult=0;p.pow=0;p.charge=1;p.chain=0;p.chainT=0;p.hp=p.maxHp;flashT=0;ts=1;wave=0;waveT=1.4;banner('실전 시작!');SFX.wave();if(rankOn()&&!nick){nickAsked=true;pauseGame();askNick(()=>{});nickOnClose=()=>{if(state==='pause')resumeGame();};document.getElementById('nickSub').textContent='닉네임이 없으면 랭킹 등록이 안 돼요';document.getElementById('nickNote').textContent='닉네임을 정하시겠어요?';}}
+  const p=P;p.ult=0;p.pow=0;p.charge=1;p.chain=0;p.chainT=0;p.hp=p.maxHp;flashT=0;ts=1;wave=0;waveT=1.4;banner('실전 시작!');SFX.wave();if(rankOn()&&!nick){nickAsked=true;nickPostRun=true;}}
 function drawTutWorld(){if(!tut||tut.done>0)return;const g=tutGrunt();if(!g||!tut.win||flashT>0)return;
   const k=0.6+0.4*Math.sin(time*22);ctx.globalAlpha=k;txt('!',g.x,g.y-g.r-22,30,'#ffe066',900);ctx.globalAlpha=1;}
 function drawTut(){tutSkipR=null;if(!tut)return;if(tut.trial){drawTrialHud();return;}
@@ -2586,7 +2586,7 @@ function drawOver(){
   if(!rush&&flashes===0&&overT>0.6)txt('팁: 적이 공격하기 직전에 회피 → 섬광!  (설정 › 게임 방법 › 섬광 연습)',W/2,H*0.765,Math.round(fs*0.85),'#8ff',700);
   if(!rush)txt('+'+lastEarn.toLocaleString()+' 코인   (보유 ◆ '+META.coins.toLocaleString()+')',W/2,H*0.715,Math.round(fs*0.95),'#ffe066',800);
   else txt(rcUsed?'+'+lastEarn.toLocaleString()+' 코인   ·   오늘 코인 보상 '+rcLeft()+'/'+RCOIN_N+' 남음':'오늘 코인 보상 소진 (자정에 초기화)',W/2,H*0.715,Math.round(fs*0.95),rcUsed?'#ffe066':'rgba(255,224,102,0.55)',800);
-  overRankBtn=null;if(rankOn()){if(pendRec&&(!nick||nickTaken)&&overT>1){const b={x:W/2-110,y:H*0.81-17,w:220,h:32};overRankBtn=b;rrect(b.x,b.y,b.w,b.h,10);ctx.fillStyle='rgba(200,140,255,0.2)';ctx.fill();ctx.strokeStyle='#d9b8ff';ctx.lineWidth=1.5;ctx.stroke();txt(nickTaken?'닉네임 바꾸고 다시 등록':'닉네임 정하고 랭킹 등록',W/2,b.y+b.h/2,Math.round(fs*0.95),'#fff',800);}
+  overRankBtn=null;if(rankOn()){if(nickPostRun&&pendRec&&!nick&&overT>1&&document.getElementById('nickBox').style.display!=='flex'){nickPostRun=false;askNick(()=>{if(pendRec)postRec(pendRec);});document.getElementById('nickSub').textContent='닉네임이 없으면 랭킹 등록이 안 돼요';document.getElementById('nickNote').textContent='닉네임을 정하시겠어요?';}if(pendRec&&(!nick||nickTaken)&&overT>1){const b={x:W/2-110,y:H*0.81-17,w:220,h:32};overRankBtn=b;rrect(b.x,b.y,b.w,b.h,10);ctx.fillStyle='rgba(200,140,255,0.2)';ctx.fill();ctx.strokeStyle='#d9b8ff';ctx.lineWidth=1.5;ctx.stroke();txt(nickTaken?'닉네임 바꾸고 다시 등록':'닉네임 정하고 랭킹 등록',W/2,b.y+b.h/2,Math.round(fs*0.95),'#fff',800);}
     else if(recMsg)txt(recMsg,W/2,H*0.81,Math.round(fs*0.85),'#d9b8ff',700);}
   overBtns=null;if(overT>1){const bw=Math.min(200,W*0.3),bh=Math.max(38,Math.min(46,H*0.1)),g=14,by=H-bh-10;overBtns=[{x:W/2-bw-g/2,y:by,w:bw,h:bh},{x:W/2+g/2,y:by,w:bw,h:bh}];
     overBtns.forEach((r,i)=>{rrect(r.x,r.y,r.w,r.h,10);ctx.fillStyle=i?'rgba(255,255,255,0.08)':'rgba(90,240,255,0.22)';ctx.fill();ctx.strokeStyle=i?'rgba(255,255,255,0.35)':'#5ff4ff';ctx.lineWidth=2;ctx.stroke();txt(i?'메뉴로':'다시 하기',r.x+r.w/2,r.y+r.h/2,Math.round(fs*1.1),'#fff',800);});}
