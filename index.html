@@ -148,7 +148,7 @@ let tut=null,tutForce=false,tutSkipR=null,trial=null;
 let dly=null,echoes=[],dSt=null,dRes=null,dBoard=null,dBoardDay='',dTag='',dLoading=false;
 let spMet=[],spUltK=[];const spSky={a:0,t:9,x:0,y:0,st:[],neb:[]};
 let waves2=[],realDt=0,hitstop=0,trauma=0,ts=1,flashT=0,hurtFlash=0,overT=0,camX=AW/2,camY=AH/2,time=0,bannerT=0,bannerText='',strikeFlash=0;
-const VERSION='1127.162';
+const VERSION='1127.163';
 const WCOIN=60,RCOIN_N=3,RCOIN_MAX=600;const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};const rcLeft=()=>{const r=META.rd||{};return r.d===today()?Math.max(0,RCOIN_N-(r.n||0)):RCOIN_N;};let overBtns=null,quitRun=false,rcUsed=false;let hitSrc='',runT=0,endless=false,clearBonus=0,clrW=0,clrK=0;const BOSS_NAMES=['검은 파수꾼','붉은 포격수','심연의 파수꾼'];
 let ult=null,mines=[];const ultMax=()=>U.ultFast?75:100,ultN=()=>rush?4:U.ultMore?8:6;
 const SKINS=[{id:'flash',name:'섬광',price:0,col:'#bff8ff'},{id:'ghost',name:'잔상',price:4000,col:'#8a6cff'},{id:'ink',name:'먹물',price:4000,col:'#e8e8ee'},
@@ -383,12 +383,13 @@ function menuTap(x,y){
   if(state==='help'){helpTap(x,y);return;}
   if(state==='dlobby'){dLobbyTap(x,y);return;}
   if(state==='dmis'){dmTap(x,y);return;}
-  if(state==='inst'){if(x===undefined||inR(x,y,instBack))state='settings';return;}
+  if(state==='inst'){if(x===undefined||inR(x,y,instBack))state=instFrom;return;}
+  if(state==='instpick'){if(x===undefined||inR(x,y,instBack)){state='title';return;}for(const r of instPickR)if(inR(x,y,r)){instKind=r.k;instFrom='instpick';state='inst';return;}return;}
   if(state==='rank'){if(prof){if(x===undefined||inR(x,y,prof.close)||!inR(x,y,prof.box))prof=null;return;}if(x===undefined||inR(x,y,rankUI.back)){state='title';return;}if(inR(x,y,rankUI.nick)){askNick(()=>{});return;}if(rankTab===5&&rankUI.hof){if(rankUI.hof.prev&&inR(x,y,rankUI.hof.prev)){hofI++;return;}if(rankUI.hof.next&&inR(x,y,rankUI.hof.next)){hofI--;return;}}for(const rw of (rankTab<=2||rankTab===5)?rankUI.rows||[]:[])if(rw.pid&&inR(x,y,rw)){openProf(rw.pid,rw.nk);return;}for(let i=0;i<rankUI.tabs.length;i++)if(inR(x,y,rankUI.tabs[i])&&(rankTab!==i||clanView)){const keep=i===3&&rankTab===3&&rankList;rankTab=i;clanView=null;if(!keep)rankList=null;rankScroll=0;rankErr='';if(!rankList)loadRank();return;}
     if(rankTab===3&&rankList){if(clanView){if(rankUI.clanBack&&inR(x,y,rankUI.clanBack)){clanView=null;rankScroll=0;}}else if(rankUI.clanRows)for(const r of rankUI.clanRows)if(inR(x,y,r)){clanView=r.clan;rankScroll=0;break;}}return;}
   if(state==='acct'){acctTap(x,y);return;}
-  if(state==='settings'){if(x===undefined||inR(x,y,setUI.back)){state='title';return;}if(inR(x,y,helpBtnR)){state='help';helpPage=0;return;}if(inR(x,y,acctBtnR)){state='acct';return;}if(inR(x,y,iosBtnR)){instKind='ios';state='inst';return;}if(inR(x,y,andBtnR)){instKind='and';state='inst';return;}if(inR(x,y,qaBtnR)){qaPend=true;return;}if(gfxBtnR&&inR(x,y,gfxBtnR)){setGfx();return;}return;}
-  if(state==='title'){if(dmBtnR&&x!==undefined&&inR(x,y,dmBtnR)){state='dmis';return;}if(setBtnR&&x!==undefined&&inR(x,y,setBtnR)){state='settings';return;}if(srvBtnR&&x!==undefined&&inR(x,y,srvBtnR)){openSrv();return;}if(dlyBtnR&&x!==undefined&&inR(x,y,dlyBtnR)){openDLobby();return;}if(raidBtnR&&x!==undefined&&inR(x,y,raidBtnR)){location.href='raid/';return;}if(clanBtnR&&x!==undefined&&inR(x,y,clanBtnR)){state='clansel';clanMsg='';return;}for(const r of voteR)if(inR(x,y,r)){voteScarf(r.v);return;}if(inR(x,y,shopBtnR)){openShop();return;}if(hcBtnR&&inR(x,y,hcBtnR)){state='hcsel';return;}if(inR(x,y,rankBtnR)){openRank();return;}if(x!==undefined&&rushBtnR&&inR(x,y,rushBtnR)){state='evsel';return;}if(x!==undefined&&!inR(x,y,startBtnR))return;startMode('main');}
+  if(state==='settings'){if(x===undefined||inR(x,y,setUI.back)){state='title';return;}if(inR(x,y,helpBtnR)){state='help';helpPage=0;return;}if(inR(x,y,acctBtnR)){state='acct';return;}if(inR(x,y,iosBtnR)){instKind='ios';instFrom='settings';state='inst';return;}if(inR(x,y,andBtnR)){instKind='and';instFrom='settings';state='inst';return;}if(inR(x,y,qaBtnR)){qaPend=true;return;}if(gfxBtnR&&inR(x,y,gfxBtnR)){setGfx();return;}return;}
+  if(state==='title'){if(dmBtnR&&x!==undefined&&inR(x,y,dmBtnR)){state='dmis';return;}if(instBtnR&&x!==undefined&&inR(x,y,instBtnR)){state='instpick';return;}if(setBtnR&&x!==undefined&&inR(x,y,setBtnR)){state='settings';return;}if(srvBtnR&&x!==undefined&&inR(x,y,srvBtnR)){openSrv();return;}if(dlyBtnR&&x!==undefined&&inR(x,y,dlyBtnR)){openDLobby();return;}if(raidBtnR&&x!==undefined&&inR(x,y,raidBtnR)){location.href='raid/';return;}if(clanBtnR&&x!==undefined&&inR(x,y,clanBtnR)){state='clansel';clanMsg='';return;}for(const r of voteR)if(inR(x,y,r)){voteScarf(r.v);return;}if(inR(x,y,shopBtnR)){openShop();return;}if(hcBtnR&&inR(x,y,hcBtnR)){state='hcsel';return;}if(inR(x,y,rankBtnR)){openRank();return;}if(x!==undefined&&rushBtnR&&inR(x,y,rushBtnR)){state='evsel';return;}if(x!==undefined&&!inR(x,y,startBtnR))return;startMode('main');}
   else if(state==='evsel'){if(x===undefined||inR(x,y,evUI.back)){state='title';return;}for(const c of evUI.cards)if(inR(x,y,c)){if(c.id==='daily')openDLobby();else startMode(c.id);return;}}
   else if(state==='over'&&overT>1.0){if(x!==undefined&&overRankBtn&&inR(x,y,overRankBtn)){askNick(()=>{if(pendRec)postRec(pendRec);});return;}if(x!==undefined){if(overBtns&&inR(x,y,overBtns[1])){const wasD=!!dly;dly=null;reset();if(wasD)openDLobby();else state='title';return;}if(!overBtns||!inR(x,y,overBtns[0]))return;}reset();state='play';}
   else if(state==='clear'&&overT>1.0&&x!==undefined){const rs=clearRects();if(inR(x,y,rs[0])){endless=true;state='play';last=performance.now();banner('무한 모드');}
@@ -2322,7 +2323,7 @@ const HELP=[
   ['웨이브 강화','웨이브를 깰 때마다 체력·공격력·섬광 중 하나 강화 + 체력 10 회복\n레벨이 오르면 검기·긴 창·난무 강화 같은 기술이 열림'],
   ['코인 · 상점','죽으면 (웨이브×60 + 처치 수) 코인 → 처음 화면 상점에서 베기 스킨 구매']]}
 ];
-let instKind='ios',instBack=null,iosBtnR=null,andBtnR=null,voteR=[],voteMsg='',voteBusy=false,myVote=0;try{myVote=+(localStorage.getItem('flash_sv')||0);}catch(e){}
+let instKind='ios',instBack=null,instFrom='settings',instBtnR=null,instPickR=[],iosBtnR=null,andBtnR=null,voteR=[],voteMsg='',voteBusy=false,myVote=0;try{myVote=+(localStorage.getItem('flash_sv')||0);}catch(e){}
 function pingVisit(){try{if(!rankOn()||!ptok)return;const d=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);if(localStorage.getItem('flash_ping')===d)return;
   fetch(RANK.url+'/rest/v1/rpc/ping_visit',{method:'POST',headers:rankHdr(),body:JSON.stringify({p_tok:ptok,p_lang:(navigator.language||'').slice(0,20),p_tz:(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){return ''}})()})}).then(x=>{if(x.ok)try{localStorage.setItem('flash_ping',d);}catch(e){}}).catch(()=>{});}catch(e){}}
 function fnSrc(){let r='';try{r=(new URLSearchParams(location.search).get('r')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,20);}catch(e){}if(r)return r;const ua=navigator.userAgent||'';if(/Instagram/i.test(ua))return 'ig_app';if(/KAKAOTALK/i.test(ua))return 'kakao';let h='';try{h=document.referrer?new URL(document.referrer).hostname:'';}catch(e){}if(h&&h!==location.hostname)return 'ref:'+h.replace(/^www\./,'').slice(0,24);return 'direct';}
@@ -2335,6 +2336,14 @@ const INST={ios:{t:'아이폰 앱 설치',col:'#d9e4ff',steps:['반드시 Safari
   notes:['홈 화면 아이콘을 지우면 코인·스킨·기록·닉네임이 모두 사라져요.','Safari와 홈 화면 앱은 저장 기록이 따로예요. 앱으로만 플레이하세요.','Safari에서만 하면 7일 정도 안 들어갔을 때 기록이 지워질 수 있어요.']},
  and:{t:'안드로이드 앱 설치',col:'#b8ffcf',steps:['크롬(Chrome)으로 게임 링크 열기 (카톡 안에서 열지 말기)','오른쪽 위 ⋮ 메뉴 누르기','"앱 설치" 또는 "홈 화면에 추가" 누르기','"설치" 누르기','홈 화면에 생긴 섬광 아이콘으로 실행'],
   notes:['크롬·삼성 인터넷·카톡 브라우저는 저장 기록이 서로 따로예요.','설치한 앱은 크롬과 기록을 같이 써요. 한 곳에서만 플레이하세요.']}};
+function drawInstBtn(){instBtnR=null;if(isStandalone())return;const r={x:14,y:182,w:136,h:40};instBtnR=r;const pu=0.5+0.5*Math.sin(time*3);rrect(r.x,r.y,r.w,r.h,10);ctx.fillStyle=`rgba(95,244,255,${0.08+0.06*pu})`;ctx.fill();ctx.strokeStyle='rgba(95,244,255,0.7)';ctx.lineWidth=1.5;ctx.stroke();txt('📲 앱 설치 방법',r.x+r.w/2,r.y+r.h/2,15,'#dffbff',800);}
+function drawInstPick(){drawBg();const back={x:14,y:12,w:84,h:34};instBack=back;rrect(back.x,back.y,back.w,back.h,8);ctx.fillStyle='rgba(255,255,255,0.08)';ctx.fill();ctx.strokeStyle='rgba(255,255,255,0.25)';ctx.lineWidth=1;ctx.stroke();
+  txt('← 뒤로',back.x+back.w/2,back.y+back.h/2,14,'#fff',700);txt('앱 설치 방법',W/2,29,20,'#5ff4ff',900);
+  const ua=navigator.userAgent||'',mine=/iPhone|iPad|iPod|Macintosh/i.test(ua)&&'ontouchend' in document?'ios':/Android/i.test(ua)?'and':'';
+  const bw=Math.min(240,(W-60)/2),bh=Math.min(120,H*0.36),g=20,by=H/2-bh/2+10;instPickR=[];
+  [['and','안드로이드','Galaxy 등 · 크롬','#b8ffcf'],['ios','아이폰','iPhone · iPad · 사파리','#d9e4ff']].forEach(([k,t,sub,col],i)=>{const r={x:W/2-bw-g/2+i*(bw+g),y:by,w:bw,h:bh,k};instPickR.push(r);const on=k===mine;
+    rrect(r.x,r.y,r.w,r.h,14);ctx.fillStyle=on?'rgba(95,244,255,0.16)':'rgba(255,255,255,0.06)';ctx.fill();ctx.strokeStyle=on?'#5ff4ff':'rgba(255,255,255,0.3)';ctx.lineWidth=on?2.5:1.5;ctx.stroke();
+    txt(t,r.x+r.w/2,r.y+r.h/2-10,22,col,900);txt(sub,r.x+r.w/2,r.y+r.h/2+18,12,'rgba(255,255,255,0.6)',700);});}
 function drawInst(){drawBg();const I=INST[instKind];
   const back={x:14,y:12,w:84,h:34};instBack=back;rrect(back.x,back.y,back.w,back.h,8);ctx.fillStyle='rgba(255,255,255,0.08)';ctx.fill();ctx.strokeStyle='rgba(255,255,255,0.25)';ctx.lineWidth=1;ctx.stroke();
   txt('← 뒤로',back.x+back.w/2,back.y+back.h/2,14,'#fff',700);txt(I.t,W/2,29,20,I.col,900);
@@ -2403,7 +2412,7 @@ function drawTitle(){
     const rb2=rushBtnR;rrect(rb2.x,rb2.y,bw,bh,12);ctx.fillStyle=`rgba(255,154,106,${0.14+0.1*pu})`;ctx.fill();ctx.strokeStyle='#ff9a6a';ctx.lineWidth=2;ctx.stroke();
     txt('이벤트 스테이지',rb2.x+bw/2,by+bh/2-7,Math.round(fs*1.1),'#fff',900);txt('오늘의 보스 · 섬광 러시 · 🎄',rb2.x+bw/2,by+bh/2+12,11,'rgba(255,224,150,0.85)',700);}
   {const bl=drawCur(W-14,17);if(best)txt('최고 '+best.toLocaleString(),bl-10,17,13,'rgba(255,255,255,0.5)',600,'right');}
-  drawDmBtn();
+  drawDmBtn();drawInstBtn();
   txt('v'+VERSION,16,20,11,'rgba(255,255,255,0.3)',600,'left');bgmUI=null;joyUI=null;gfxBtnR=null;helpBtnR=null;iosBtnR=null;andBtnR=null;qaBtnR=null;acctBtnR=null;voteR=[];
   {const r={x:14,y:34,w:136,h:44};setBtnR=r;rrect(r.x,r.y,r.w,r.h,10);ctx.fillStyle='rgba(255,255,255,0.07)';ctx.fill();ctx.strokeStyle='rgba(255,255,255,0.45)';ctx.lineWidth=1.5;ctx.stroke();txt('⚙ 설정',r.x+r.w/2,r.y+r.h/2,15,'#fff',800);if(!isStandalone()){ctx.fillStyle='#ff3d6e';ctx.beginPath();ctx.arc(r.x+r.w-8,r.y+8,5,0,TAU);ctx.fill();}}
   {const r={x:14,y:86,w:136,h:40};srvBtnR=r;rrect(r.x,r.y,r.w,r.h,10);ctx.fillStyle='rgba(143,208,255,0.1)';ctx.fill();ctx.strokeStyle='rgba(143,208,255,0.6)';ctx.lineWidth=1.5;ctx.stroke();txt('📋 설문조사',r.x+r.w/2,r.y+r.h/2,15,'#cfe8ff',800);if(!srvDone){ctx.fillStyle='#ff3d6e';ctx.beginPath();ctx.arc(r.x+r.w-8,r.y+8,5,0,TAU);ctx.fill();txt('설문하면 2000코인',r.x+r.w+8,r.y+r.h/2,13,'#ffe066',800,'left');}}
@@ -2609,6 +2618,7 @@ function render(){
   else if(state==='settings'){drawSettings();drawAcctMsg();}
   else if(state==='help'){drawHelp();}
   else if(state==='inst'){drawInst();}
+  else if(state==='instpick'){drawInstPick();}
   else if(state==='rank'){drawRank();drawProf();drawRenMsg();}
   else if(state==='hcsel'){drawHcSel();}
   else if(state==='clansel'){drawClanSel();}
