@@ -156,7 +156,7 @@ let tut=null,tutForce=false,tutSkipR=null,trial=null;
 let dly=null,echoes=[],dSt=null,dRes=null,dBoard=null,dBoardDay='',dTag='',dLoading=false;
 let spMet=[],spUltK=[],tkS=[],wkS=[];const TKS_L=0.9,WKS_L=0.6;const spSky={a:0,t:9,x:0,y:0,st:[],neb:[]};
 let waves2=[],realDt=0,hitstop=0,trauma=0,ts=1,flashT=0,hurtFlash=0,overT=0,camX=AW/2,camY=AH/2,time=0,bannerT=0,bannerText='',strikeFlash=0;
-const VERSION='1127.116-t42';
+const VERSION='1127.116-t43';
 const WCOIN=60,RCOIN_N=3,RCOIN_MAX=600;const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};const rcLeft=()=>{const r=META.rd||{};return r.d===today()?Math.max(0,RCOIN_N-(r.n||0)):RCOIN_N;};let overBtns=null,quitRun=false,rcUsed=false;let hitSrc='',runT=0,endless=false,clearBonus=0,clrW=0,clrK=0;const BOSS_NAMES=['검은 파수꾼','붉은 포격수','심연의 파수꾼'];
 let ult=null,mines=[];const ultMax=()=>U.ultFast?75:100,ultN=()=>rush?4:U.ultMore?8:6;
 const SKINS=[{id:'flash',name:'섬광',price:0,col:'#bff8ff'},{id:'ghost',name:'잔상',price:500,col:'#8a6cff'},{id:'ink',name:'먹물',price:1200,col:'#e8e8ee'},
@@ -701,7 +701,7 @@ let bpOn=false,bpUI={},bpBtnR=null;
 const DAILY_NAME={m1:BOSS_NAMES[0],m2:BOSS_NAMES[1],m3:BOSS_NAMES[2],echo:'잔향',storm:'낙뢰술사',mirror:'거울 검사',assassin:'그림자 자객'};
 const DAILY_READY={echo:true,storm:true,mirror:true,assassin:true};
 const DAILY_COL={echo:'#6f6488',storm:'#4258b8',mirror:'#8e98ab',assassin:'#7a2238'};
-const DAILY_HP={m1:BOSS_HP[0],m2:BOSS_HP[1],m3:BOSS_HP[2],echo:320,storm:520,mirror:340,assassin:440},DAILY_G={m1:24,m2:30,m3:36,echo:26,storm:34,mirror:28,assassin:28};
+const DAILY_HP={m1:BOSS_HP[0],m2:BOSS_HP[1],m3:BOSS_HP[2],echo:320,storm:400,mirror:340,assassin:440},DAILY_G={m1:24,m2:30,m3:36,echo:26,storm:28,mirror:28,assassin:28};
 function kstDay(){return new Date(Date.now()+9*3600e3).toISOString().slice(0,10);}
 function dOpenH(){const h=DAILY_OPEN[kstDay()];return h&&new Date(Date.now()+9*3600e3).getUTCHours()<h?h:0;}
 function todayBoss(){const b=bossOf(kstDay());return b&&DAILY_READY[b]&&!dOpenH()?b:null;}
@@ -716,13 +716,13 @@ function updateDaily(dt){
   for(const m of markers){m.t+=dt;if(m.t>=m.dur){m.done=true;const e=makeEnemy(m.type,m.x,m.y);e.hp=e.maxHp=5;enemies.push(e);ring(m.x,m.y,4,50,ET[m.type].col,0.3,3);}}markers=markers.filter(m=>!m.done);
 }
 
-function stormChase(){const x=clamp(P.x+P.vx*0.25,30,AW-30),y=clamp(P.y+P.vy*0.25,30,AH-30);mines.push({x,y,r:58,t:0.55,T:0.55,bolt:true});}
+function stormChase(){const x=clamp(P.x+P.vx*0.25,30,AW-30),y=clamp(P.y+P.vy*0.25,30,AH-30);mines.push({x,y,r:58,t:0.72,T:0.72,bolt:true});}
 function stormBolts(e,kind,add=0){const p=P,pts=[];const cx=p.x,cy=p.y;
   if(kind===0){for(let i=-4;i<=4;i++){pts.push([cx+i*72,cy]);if(i)pts.push([cx,cy+i*72]);}}
   else if(kind===1){for(let i=0;i<12;i++){const a=i*0.9+rnd(0,TAU),r=30+i*22;pts.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r]);}}
   else{const o=Math.random()<0.5?0:1;for(let gx=-3;gx<=3;gx++)for(let gy=-2;gy<=2;gy++)if(((gx+gy)&1)===o)pts.push([cx+gx*95,cy+gy*95]);}
-  pts.forEach(([x,y],i)=>{if(x<20||y<20||x>AW-20||y>AH-20)return;const t=0.75+add+(kind===1?i*0.05:0);mines.push({x,y,r:46,t,T:t,bolt:true});});}
-function stormOrbs(e,n){for(let i=0;i<n;i++){const a=Math.atan2(P.y-e.y,P.x-e.x)+(i-(n-1)/2)*0.7;bullets.push({x:e.x+Math.cos(a)*e.r,y:e.y+Math.sin(a)*e.r,vx:Math.cos(a)*165,vy:Math.sin(a)*165,r:11,life:5.5,dead:false,dmg:16,hom:true});}}
+  pts.forEach(([x,y],i)=>{if(x<20||y<20||x>AW-20||y>AH-20)return;const t=0.9+add+(kind===1?i*0.05:0);mines.push({x,y,r:46,t,T:t,bolt:true});});}
+function stormOrbs(e,n){for(let i=0;i<n;i++){const a=Math.atan2(P.y-e.y,P.x-e.x)+(i-(n-1)/2)*0.7;bullets.push({x:e.x+Math.cos(a)*e.r,y:e.y+Math.sin(a)*e.r,vx:Math.cos(a)*135,vy:Math.sin(a)*135,r:11,life:5.5,dead:false,dmg:16,hom:true});}}
 function assBlink(e){const p=P,bx=clamp(p.x-Math.cos(p.face)*78,e.r,AW-e.r),by=clamp(p.y-Math.sin(p.face)*78,e.r,AH-e.r);burst(e.x,e.y,18,'#2a0d16',300,0.4,3);e.x=bx;e.y=by;e.vanish=0;burst(bx,by,16,'#ff8a9a',300,0.35,2);SFX.dash();e.ax=(p.x-bx)/(Math.hypot(p.x-bx,p.y-by)||1);e.ay=(p.y-by)/(Math.hypot(p.x-bx,p.y-by)||1);}
 function assKunai(e,a,v,q){bullets.push({x:e.x+Math.cos(a)*e.r,y:e.y+Math.sin(a)*e.r,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:6,life:1.9,dead:false,dmg:13,kun:true});if(!q){SFX.shoot();sparks(e.x+Math.cos(a)*e.r,e.y+Math.sin(a)*e.r,a,4,'#ff8a9a',300);}}
 function echoHits(sx,sy,dmg){if(ult||flashT>0)return;if(tryJust())return;if(P.hurtLock>0)return;hurt(sx,sy,dmg);}
@@ -978,7 +978,7 @@ function bossAI(e,dt,d,ux,uy){
     else if(e.dk==='mirror'){if(d>115){vx=ux*85*sp;vy=uy*85*sp;}else{vx=-uy*e.strafe*50;vy=ux*e.strafe*50;}
       if(P.dashT>0&&e.mimCD<=0&&d<430){e.mimCD=e.ph2?1.5:2.6;e.pat='dash';e.lastPat='dash';e.state='wind';e.t=e.wt=0.3;e.n=0;e.dmax=1;addText(e.x,e.y-e.r-30,'따라 하기','#cfd6e6',14,0.6);return[0,0];}}
     else if(e.dk==='storm'){const want=d<240?-1:d>360?1:0;vx=ux*want*95*sp-uy*e.strafe*70;vy=uy*want*95*sp+ux*e.strafe*70;if(Math.random()<dt*0.4)e.strafe*=-1;
-      if(d<150&&e.tpCD<=0){e.tpCD=e.ph2?2.2:3.2;e.pat='blink';e.lastPat='blink';e.state='wind';e.t=e.wt=0.2;e.slammed=false;return[0,0];}}
+      if(d<150&&e.tpCD<=0){e.tpCD=e.ph2?3.5:5;e.pat='blink';e.lastPat='blink';e.state='wind';e.t=e.wt=0.2;e.slammed=false;return[0,0];}}
     else if(kd===2){const want=d<260?-1:d>380?1:0;vx=ux*want*90*sp-uy*e.strafe*60;vy=uy*want*90*sp+ux*e.strafe*60;if(Math.random()<dt*0.3)e.strafe*=-1;
       if(d<150&&e.tpCD<=0){e.tpCD=6;burst(e.x,e.y,20,'#ff4a5a',300,0.4,2);let x,y,n=0;do{x=rnd(80,AW-80);y=rnd(80,AH-80);n++;}while(Math.hypot(x-p.x,y-p.y)<380&&n<30);e.x=x;e.y=y;burst(x,y,20,'#ffd0d0',300,0.4,2);SFX.dash();}}
     else{vx=ux*70*sp;vy=uy*70*sp;if(d<150){vx=-ux*40;vy=-uy*40;}}
@@ -992,7 +992,7 @@ function bossAI(e,dt,d,ux,uy){
     else if(e.pat==='barrage'){if(e.t>0.25*tm){e.ax=ux;e.ay=uy;}if(e.t<=0){e.state='act';e.t=0;e.n=0;}}
     else if(e.pat==='spin'){if(e.t<=0){e.state='act';e.t=1.2*tm;SFX.swing(3);if(e.dk==='echo')echoSpin(e,tm);}}
     else if(e.pat==='blink'){if(e.t<=0){const bx=clamp(p.x-Math.cos(p.face)*95,e.r,AW-e.r),by=clamp(p.y-Math.sin(p.face)*95,e.r,AH-e.r);burst(e.x,e.y,20,'#7b86ff',300,0.4,2);e.x=bx;e.y=by;burst(bx,by,20,'#c0c6ff',300,0.4,2);SFX.dash();
-      e.pat='bslash';e.t=e.dk==='storm'?0.42:0.55;}}
+      e.pat='bslash';e.t=0.55;}}
     else if(e.pat==='bslash'){if(e.t>0.18){e.ax=ux;e.ay=uy;}if(e.t<=0){e.state='act';e.t=0.15;e.slammed=false;SFX.swing(1);}}
     else if(e.pat==='kunai'||e.pat==='fan'){if(e.t>0.2*tm){e.ax=ux;e.ay=uy;}if(e.t<=0){e.state='act';e.t=0;}}
     else if(e.pat==='ambush'){if(e.t<=0){assBlink(e);e.pat='aslash';e.t=e.wt=0.56;e.slammed=false;}}
@@ -1019,9 +1019,9 @@ function bossAI(e,dt,d,ux,uy){
         if(d<115+p.r&&Math.abs(angDiff(fa,Math.atan2(p.y-e.y,p.x-e.x)))<1.15){dTag='암습';enemyHits(e.x,e.y,19);dTag='';}}
       if(e.t<=0){if(e.ph2&&!e.n&&Math.random()<0.2){e.n=1;e.pat='ambush';e.state='wind';e.t=e.wt=0.28;}else{e.state='rec';e.t=0.7*tm;}}}
     else if(e.pat==='vanish'){vx=-uy*e.strafe*160;vy=ux*e.strafe*160;if(e.t<=0){e.vanish=0;e.pat='ambush';e.lastPat='ambush';e.state='wind';e.t=e.wt=0.05;e.n=1;}}
-    else if(e.pat==='bolt'){const k=Math.floor(Math.random()*3);const k2=(k+1+Math.floor(Math.random()*2))%3;stormBolts(e,k);stormBolts(e,k2,0.55);if(e.ph2)stormBolts(e,3-k-k2,1.1);SFX.shoot();ring(e.x,e.y,e.r,e.r*2.5,'#9fb4ff',0.4,4);e.state='rec';e.t=(e.ph2?1.5:1.1)*tm;}
-    else if(e.pat==='chase'){if(e.t<=0){stormChase();SFX.tink();e.n++;e.t=e.ph2?0.24:0.3;if(e.n>=(e.ph2?9:6)){e.state='rec';e.t=0.7*tm;}}}
-    else if(e.pat==='orbs'){stormOrbs(e,e.ph2?5:3);SFX.shoot();e.state='rec';e.t=0.7*tm;}
+    else if(e.pat==='bolt'){const k=Math.floor(Math.random()*3);const k2=(k+1+Math.floor(Math.random()*2))%3;stormBolts(e,k);stormBolts(e,k2,0.75);SFX.shoot();ring(e.x,e.y,e.r,e.r*2.5,'#9fb4ff',0.4,4);e.state='rec';e.t=(e.ph2?1.5:1.1)*tm;}
+    else if(e.pat==='chase'){if(e.t<=0){stormChase();SFX.tink();e.n++;e.t=e.ph2?0.32:0.4;if(e.n>=(e.ph2?6:4)){e.state='rec';e.t=0.7*tm;}}}
+    else if(e.pat==='orbs'){stormOrbs(e,e.ph2?3:2);SFX.shoot();e.state='rec';e.t=0.7*tm;}
     else if(e.pat==='smoke'){const n=e.ph2?5:4,a0=rnd(0,TAU);for(let i=0;i<n;i++){const a=a0+i*TAU/(n-1)+rnd(-0.3,0.3),r=i===0?0:rnd(150,330),x=clamp(p.x+Math.cos(a)*r,40,AW-40),y=clamp(p.y+Math.sin(a)*r,40,AH-40);mines.push({x,y,r:70,t:1.0+i*0.1,T:1.0+i*0.1});if(i<(e.ph2?2:1))mines.push({x,y,r:70,t:1.6+i*0.1,T:1.6+i*0.1,eg:true});}
       SFX.shoot();e.state='rec';e.t=0.9*tm;}
     else if(e.pat==='clone'){for(let i=0;i<2;i++){const a=rnd(0,TAU);markers.push({x:clamp(e.x+Math.cos(a)*120,60,AW-60),y:clamp(e.y+Math.sin(a)*120,60,AH-60),type:'shadow',t:0,dur:0.6});}
