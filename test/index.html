@@ -156,7 +156,7 @@ let tut=null,tutForce=false,tutSkipR=null,trial=null;
 let dly=null,echoes=[],dSt=null,dRes=null,dBoard=null,dBoardDay='',dTag='',dLoading=false;
 let spMet=[],spUltK=[],tkS=[],wkS=[];const TKS_L=0.9,WKS_L=0.6;const spSky={a:0,t:9,x:0,y:0,st:[],neb:[]};
 let waves2=[],realDt=0,hitstop=0,trauma=0,ts=1,flashT=0,hurtFlash=0,overT=0,camX=AW/2,camY=AH/2,time=0,bannerT=0,bannerText='',strikeFlash=0;
-const VERSION='1127.116-t44';
+const VERSION='1127.116-t45';
 const WCOIN=60,RCOIN_N=3,RCOIN_MAX=600;const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};const rcLeft=()=>{const r=META.rd||{};return r.d===today()?Math.max(0,RCOIN_N-(r.n||0)):RCOIN_N;};let overBtns=null,quitRun=false,rcUsed=false;let hitSrc='',runT=0,endless=false,clearBonus=0,clrW=0,clrK=0;const BOSS_NAMES=['검은 파수꾼','붉은 포격수','심연의 파수꾼'];
 let ult=null,mines=[];const ultMax=()=>U.ultFast?75:100,ultN=()=>rush?4:U.ultMore?8:6;
 const SKINS=[{id:'flash',name:'섬광',price:0,col:'#bff8ff'},{id:'ghost',name:'잔상',price:500,col:'#8a6cff'},{id:'ink',name:'먹물',price:1200,col:'#e8e8ee'},
@@ -551,7 +551,7 @@ function tryJust(){
       if(e.pat==='spin'&&e.state==='act'&&!e.hitDone&&d<230+p.r&&Math.abs(angDiff(e.ca,Math.atan2(p.y-e.y,p.x-e.x)))<0.8)return triggerFlash(e.x,e.y);
       if(e.pat==='bslash'&&((e.state==='wind'&&e.t<0.22&&d<170)||(e.state==='act'&&d<140)))return triggerFlash(e.x,e.y);
       if(e.pat==='aslash'&&((e.state==='wind'&&e.t<0.2&&d<165)||(e.state==='act'&&d<135)))return triggerFlash(e.x,e.y);}}
-  for(const m of mines){if(!m.bolt&&m.t<0.25&&Math.hypot(m.x-p.x,m.y-p.y)<m.r+p.r+10)return triggerFlash(m.x,m.y);}
+  for(const m of mines){if(m.t<0.25&&Math.hypot(m.x-p.x,m.y-p.y)<m.r+p.r+10)return triggerFlash(m.x,m.y);}
   if(echoes.length){const g=echoJust(p);if(g)return triggerFlash(g.x,g.y);}
   for(const b of bullets){if(b.dead)continue;const dx=p.x-b.x,dy=p.y-b.y,d=Math.hypot(dx,dy);
     if(p.just>0.11&&d<p.r+b.r+34&&(dx*b.vx+dy*b.vy)>0)return triggerFlash(b.x,b.y);}
@@ -701,7 +701,7 @@ let bpOn=false,bpUI={},bpBtnR=null;
 const DAILY_NAME={m1:BOSS_NAMES[0],m2:BOSS_NAMES[1],m3:BOSS_NAMES[2],echo:'잔향',storm:'낙뢰술사',mirror:'거울 검사',assassin:'그림자 자객'};
 const DAILY_READY={echo:true,storm:true,mirror:true,assassin:true};
 const DAILY_COL={echo:'#6f6488',storm:'#4258b8',mirror:'#8e98ab',assassin:'#7a2238'};
-const DAILY_HP={m1:BOSS_HP[0],m2:BOSS_HP[1],m3:BOSS_HP[2],echo:320,storm:400,mirror:340,assassin:440},DAILY_G={m1:24,m2:30,m3:36,echo:26,storm:28,mirror:28,assassin:28};
+const DAILY_HP={m1:BOSS_HP[0],m2:BOSS_HP[1],m3:BOSS_HP[2],echo:320,storm:460,mirror:340,assassin:440},DAILY_G={m1:24,m2:30,m3:36,echo:26,storm:30,mirror:28,assassin:28};
 function kstDay(){return new Date(Date.now()+9*3600e3).toISOString().slice(0,10);}
 function dOpenH(){const h=DAILY_OPEN[kstDay()];return h&&new Date(Date.now()+9*3600e3).getUTCHours()<h?h:0;}
 function todayBoss(){const b=bossOf(kstDay());return b&&DAILY_READY[b]&&!dOpenH()?b:null;}
