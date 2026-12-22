@@ -156,11 +156,11 @@ let tut=null,tutForce=false,tutSkipR=null,trial=null;
 let dly=null,echoes=[],dSt=null,dRes=null,dBoard=null,dBoardDay='',dTag='',dLoading=false;
 let spMet=[],spUltK=[],tkS=[],wkS=[];const TKS_L=0.9,WKS_L=0.6;const spSky={a:0,t:9,x:0,y:0,st:[],neb:[]};
 let waves2=[],realDt=0,hitstop=0,trauma=0,ts=1,flashT=0,hurtFlash=0,overT=0,camX=AW/2,camY=AH/2,time=0,bannerT=0,bannerText='',strikeFlash=0;
-const VERSION='1127.116-t47';
+const VERSION='1127.116-t48';
 const WCOIN=60,RCOIN_N=3,RCOIN_MAX=600;const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};const rcLeft=()=>{const r=META.rd||{};return r.d===today()?Math.max(0,RCOIN_N-(r.n||0)):RCOIN_N;};let overBtns=null,quitRun=false,rcUsed=false;let hitSrc='',runT=0,endless=false,clearBonus=0,clrW=0,clrK=0;const BOSS_NAMES=['검은 파수꾼','붉은 포격수','심연의 파수꾼'];
 let ult=null,mines=[];const ultMax=()=>U.ultFast?75:100,ultN=()=>rush?4:U.ultMore?8:6;
 const SKINS=[{id:'flash',name:'섬광',price:0,col:'#bff8ff'},{id:'ghost',name:'잔상',price:500,col:'#8a6cff'},{id:'ink',name:'먹물',price:1200,col:'#e8e8ee'},
-  {id:'bolt',name:'번개',price:2500,col:'#fff07a'},{id:'fire',name:'화염',price:4000,col:'#ff8a3d'},{id:'sakura',name:'벚꽃',price:8000,col:'#ffb3d6'},{id:'water',name:'격랑',price:0,col:'#6fb8ff',set:true},{id:'yeom',name:'염마',price:0,col:'#ff7a30',set:true},{id:'thorn',name:'에덴의 가시',price:0,col:'#d8dde6',set:true},{id:'reaper',name:'사신',get price(){return rpSale()?35000:100000},orig:100000,col:'#9b6bff',set:true},{id:'spear',name:'펄',price:50000,col:'#9eeaff',set:true}];
+  {id:'bolt',name:'번개',price:2500,col:'#fff07a'},{id:'fire',name:'화염',price:4000,col:'#ff8a3d'},{id:'sakura',name:'벚꽃',price:8000,col:'#ffb3d6'},{id:'water',name:'격랑',price:0,col:'#6fb8ff',set:true},{id:'yeom',name:'염마',price:0,col:'#ff7a30',set:true},{id:'thorn',name:'Thorn of Eden',price:150000,col:'#d8dde6',set:true},{id:'reaper',name:'사신',get price(){return rpSale()?35000:100000},orig:100000,col:'#9b6bff',set:true},{id:'spear',name:'펄',price:50000,col:'#9eeaff',set:true}];
 let META={coins:0,own:{flash:1},eq:'flash',ownT:{},eqT:'none',tv:1},lastEarn=0;
 function rpDLeft(){const t=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);return Math.max(0,Math.round((Date.parse('2026-12-05')-Date.parse(t))/864e5));}
 function saleTag(x,y,txt0,sz){const pu=1+0.08*Math.sin(time*6);ctx.save();ctx.translate(x,y);ctx.scale(pu,pu);ctx.font=`900 ${sz}px ${FONT}`;const w=ctx.measureText(txt0).width+12;rrect(-w/2,-sz*0.75,w,sz*1.5,6);ctx.fillStyle='#ff3d6e';ctx.shadowColor='#ff3d6e';ctx.shadowBlur=10;ctx.fill();ctx.shadowBlur=0;txt(txt0,0,0,sz,'#fff',900);ctx.restore();}
@@ -2160,7 +2160,7 @@ function thornSword(x,y,a,bl,al,fl,m){if(TIMG.sword){if(!TB)tBake();const I=TIMG
   if(m&&D&&al>0.4){const c=Math.cos(a),sn=Math.sin(a),n=Math.random()<0.25?2:1;for(let i=0;i<n;i++){const d=bl*rnd(0.05,1.02),o=rnd(-5,5)*k*3,px=x+c*d-sn*o,py=y+sn*d+c*o;parts.push({x:px,y:py,vx:rnd(-18,18)-c*rnd(10,40),vy:rnd(-75,-30)-sn*rnd(10,40),t:0,life:rnd(0.35,0.7),k:'dk',w:rnd(6,12)*Math.max(0.7,bl/180),rot:rnd(0,TAU),vr:rnd(-3,3),v:(Math.random()*4)|0,n:true,fr:2});}}
   return;}
   if(!TB)tBake();const S=TB.sword,k=bl/S.L;ctx.save();ctx.translate(x,y);ctx.rotate(a);if(fl)ctx.scale(1,-1);ctx.globalAlpha=al;ctx.drawImage(S.c,-S.gx*k,-S.gy*k,S.c.width*k,S.c.height*k);ctx.restore();ctx.globalAlpha=1;}
-function thornSlash(s,x,y,pr,md){if(!TB)tBake();const R=s.range,dir=s.dir,REV=0.34,k=Math.min(1,pr/REV),prog=1-Math.pow(1-k,3),lt=s.t;
+function thornSlash(s,x,y,pr,md){if(!TB)tBake();const R=s.range,dir=s.dir,REV=0.63,k=Math.min(1,pr/REV),prog=1-Math.pow(1-k,2),lt=s.t;
   const a0=dir>0?s.a-s.arc/2:s.a+s.arc/2,span=dir*s.arc,cur=a0+span*prog;
   const HOLD=0.62,fo=pr<HOLD?0:(pr-HOLD)/(1-HOLD),al=1-fo*fo,G=TB.glass,sc=R/G.RG*(1+0.06*fo);
   if(md!=='f'&&al>0&&prog>0.01){ctx.save();
@@ -2535,7 +2535,7 @@ function drawLegend(){drawBg();const top=58;shopUI.tabs=[];shopUI.cards=[];
   rrect(icx-46,y-11,92,22,11);ctx.fillStyle=id==='soon'?'rgba(120,120,160,0.4)':id==='spear'?'rgba(80,190,255,0.45)':'rgba(155,107,255,0.45)';ctx.fill();txt('LEGEND',icx,y,13,'#fff',900);y+=36;
   if(id==='reaper'){const k=skinById('reaper'),own=ownS('reaper'),eq=META.eq==='reaper',can=META.coins>=k.price;
     txt('사신 세트',icx,y,Math.round(clamp(h*0.11,24,38)),'#e6d6ff',900);y+=Math.round(clamp(h*0.1,26,36));
-    for(const l of ['보랏빛 불꽃 낫 + 전용 트레일','3타 불꽃 창 · 처치 시 해골','모든 모션 전용 이펙트·효과음']){txt(l,icx,y,12,'rgba(230,214,255,0.8)',700);y+=17;}
+    for(const l of ['모든 모션 전용 이펙트']){txt(l,icx,y,12,'rgba(230,214,255,0.8)',700);y+=17;}
     y+=6;drawRpOwners(icx,y,iw);y+=34;
     if(!own&&rpSale()){strikeTxt('◆ '+k.orig.toLocaleString(),icx,y,13,'rgba(255,255,255,0.5)');y+=20;txt('🔥 65% 파격 할인 · D-'+rpDLeft(),icx,y,15,`rgb(255,${120+60*pu|0},160)`,900);y+=8;}
     const act={x:icx-Math.min(100,iw/2),y:Math.max(y+10,y0+h-58),w:Math.min(200,iw),h:46};shopUI.act=act;rrect(act.x,act.y,act.w,act.h,10);
@@ -2543,7 +2543,7 @@ function drawLegend(){drawBg();const top=58;shopUI.tabs=[];shopUI.cards=[];
     txt(eq?'장착중':own?'장착하기':'구매  ◆ '+k.price.toLocaleString(),act.x+act.w/2,act.y+act.h/2,17,eq?'rgba(255,255,255,0.5)':own?'#e6d6ff':can?'#ffe066':'rgba(255,224,102,0.6)',800);}
   else if(id==='spear'){const k=skinById('spear'),own=ownS('spear'),eq=META.eq==='spear',can=META.coins>=k.price;
     txt('펄 (Pearl)',icx,y,Math.round(clamp(h*0.11,24,38)),'#dff8ff',900);y+=Math.round(clamp(h*0.1,26,36));
-    for(const l of ['별빛 창 + 전용 트레일','회전 베기 · 3타 별 찌르기','처치 시 별 · 모든 모션 전용 이펙트']){txt(l,icx,y,12,'rgba(215,245,255,0.8)',700);y+=17;}
+    for(const l of ['모든 모션 전용 이펙트']){txt(l,icx,y,12,'rgba(215,245,255,0.8)',700);y+=17;}
     const act={x:icx-Math.min(100,iw/2),y:Math.max(y+10,y0+h-58),w:Math.min(200,iw),h:46};shopUI.act=act;rrect(act.x,act.y,act.w,act.h,10);
     ctx.fillStyle=eq?'rgba(255,255,255,0.06)':own?'rgba(80,190,255,0.3)':can?`rgba(255,224,102,${0.25+0.12*pu})`:'rgba(255,255,255,0.06)';ctx.fill();ctx.strokeStyle=eq?'rgba(255,255,255,0.2)':own?'#9eeaff':can?'#ffe066':'rgba(255,224,102,0.4)';ctx.lineWidth=2;ctx.stroke();
     txt(eq?'장착중':own?'장착하기':'구매  ◆ '+k.price.toLocaleString(),act.x+act.w/2,act.y+act.h/2,17,eq?'rgba(255,255,255,0.5)':own?'#dff8ff':can?'#ffe066':'rgba(255,224,102,0.6)',800);}
@@ -2587,7 +2587,7 @@ function drawShop(){shopUI.trial=null;
   if(!T&&k.orig&&!own&&rpSale()&&!(pv.msgT>0)){const a1='◆ '+k.orig.toLocaleString(),a2='🔥 65% 파격 할인 · 12/5까지 D-'+rpDLeft();ctx.font=`700 13px ${FONT}`;const w1=ctx.measureText(a1).width;ctx.font=`900 14px ${FONT}`;const w2=ctx.measureText(a2).width,x0=px0+pw/2-(w1+12+w2)/2,yy=py0+20;strikeTxt(a1,x0+w1/2,yy,13,'rgba(255,255,255,0.55)');txt(a2,x0+w1+12+w2/2,yy,14,'#ff8da6',900);}
   if(!T&&k.id==='reaper')drawRpOwners(px0+pw/2,py0+40,pw-20);
   if(!T&&pv.sel==='sakura')txt('✿ 특수효과 적용 (처치 시 꽃잎)',px0+pw/2,py0+ph-16,13,'#ffb3d6',800);
-  if(!T&&k.set){txt(k.id==='thorn'?'세트: 에덴의 가시 + 전용 트레일 · 장미 섬광':k.id==='water'?'세트: 격랑 + 전용 트레일 · 용꼬리':k.id==='yeom'?'세트: 염마 + 전용 트레일':k.id==='spear'?'세트: 별빛 창 + 전용 트레일 · ★ 처치 시 별':'세트: 낫 + 전용 트레일 · ☠ 처치 시 해골',px0+pw/2,py0+ph-30,13,'#c9a8ff',800);txt('다른 베기·트레일 스킨과 함께 착용 불가',px0+pw/2,py0+ph-13,11,'rgba(201,168,255,0.7)',700);}
+  if(!T&&k.set){txt(k.id==='thorn'?'세트: Thorn of Eden + 전용 트레일':k.id==='water'?'세트: 격랑 + 전용 트레일 · 용꼬리':k.id==='yeom'?'세트: 염마 + 전용 트레일':k.id==='spear'?'세트: 별빛 창 + 전용 트레일 · ★ 처치 시 별':'세트: 낫 + 전용 트레일 · ☠ 처치 시 해골',px0+pw/2,py0+ph-30,13,'#c9a8ff',800);txt('다른 베기·트레일 스킨과 함께 착용 불가',px0+pw/2,py0+ph-13,11,'rgba(201,168,255,0.7)',700);}
   if(pv.msgT>0){ctx.globalAlpha=Math.min(1,pv.msgT*3);txt(pv.msg,px0+pw/2,py0+20,14,'#fff',800);ctx.globalAlpha=1;}
   const LIST=shopList(),NC=LIST.length>8?Math.ceil(LIST.length/2):LIST.length>6?4:3,gx0=W*0.45,gx1=W-14,gy0=top+36,gy1=H-14,gap=10,cw=(gx1-gx0-gap*(NC-1))/NC,ch=(gy1-gy0-gap)/2;shopUI.cards=[];
   LIST.forEach((sk,i)=>{const cx=gx0+(i%NC)*(cw+gap),cy=gy0+Math.floor(i/NC)*(ch+gap),r={x:cx,y:cy,w:cw,h:ch};shopUI.cards.push(r);
@@ -2597,7 +2597,7 @@ function drawShop(){shopUI.trial=null;
     if(T){const y0=iy-ir*0.55;for(let j=0;j<5;j++){ctx.globalAlpha=0.25+0.15*j;ctx.fillStyle=sk.id==='ink'?'#e8e8ee':sk.col;ctx.beginPath();ctx.arc(cx+cw/2-ir*1.1+j*ir*0.45,y0,ir*(0.16+0.04*j),0,TAU);ctx.fill();}ctx.globalAlpha=1;}
     else{ctx.beginPath();ctx.arc(cx+cw/2,iy,ir,Math.PI*1.15,Math.PI*1.85);
     ctx.strokeStyle=sk.id==='ink'?'rgba(240,240,250,0.9)':sk.col;ctx.lineWidth=ir*0.32;ctx.stroke();if(sk.id==='ink'){ctx.strokeStyle='#0b0b12';ctx.lineWidth=ir*0.22;ctx.stroke();}}ctx.lineCap='butt';
-    txt(sk.name+(sk.set?' 세트':''),cx+cw/2,cy+ch*0.62,Math.round(clamp(Math.min(ch*0.13,cw*0.16),12,18)),sk.set?'#d9c2ff':'#fff',800);
+    txt(sk.name+(sk.set&&sk.name.length<6?' 세트':''),cx+cw/2,cy+ch*0.62,Math.round(clamp(Math.min(ch*0.13,cw*0.16),12,18)),sk.set?'#d9c2ff':'#fff',800);
     txt(e?'장착중':o?(!T&&sk.id==='reaper'&&rpTrial()?'무료 체험':'보유'):'◆ '+pr.toLocaleString(),cx+cw/2,cy+ch*0.82,Math.round(clamp(ch*0.1,11,14)),e?'#8ff':o?'rgba(255,255,255,0.55)':META.coins>=pr?'#ffe066':'rgba(255,224,102,0.45)',700);
     if(!T&&sk.orig&&!o&&rpSale()){strikeTxt(sk.orig.toLocaleString(),cx+cw/2,cy+ch*0.93,Math.round(clamp(ch*0.08,10,12)),'rgba(255,255,255,0.45)');saleTag(cx+34,cy+15,'🔥 -65%',13);}});
 }
