@@ -21,8 +21,9 @@ canvas{position:fixed;left:0;top:0;display:block;touch-action:none}
 const cvs=document.getElementById('c'),ctx=cvs.getContext('2d');
 let W=0,H=0,DPR=1,S=1,TOP=0,lastVW=0,lastVH=0;
 let gfxMode='auto',AUTO_DPR=2;try{gfxMode=localStorage.getItem('flash_gfx')||'auto';AUTO_DPR=+localStorage.getItem('flash_autodpr')||2;}catch(e){}
-const gfxCap=()=>gfxMode==='hi'?2:gfxMode==='lo'?1:AUTO_DPR;let gfxAcc=0,gfxN=0;
-function gfxWatch(raw){if(gfxMode!=='auto'||AUTO_DPR<=1||state!=='play'||raw>100){gfxAcc=0;gfxN=0;return;}gfxAcc+=raw;gfxN++;if(gfxAcc<2500)return;const avg=gfxAcc/gfxN;gfxAcc=0;gfxN=0;if(avg>19&&Math.min(window.devicePixelRatio||1,2)>1){AUTO_DPR=AUTO_DPR>1.5?1.5:1;try{localStorage.setItem('flash_autodpr',AUTO_DPR)}catch(e){}resize();}}
+let edDpr=0,edAcc=0,edN=0;const gfxCap=()=>{const c=gfxMode==='hi'?2:gfxMode==='lo'?1:AUTO_DPR;return edDpr&&META.eq==='thorn'?Math.min(c,edDpr):c;};let gfxAcc=0,gfxN=0;
+function edWatch(raw){if(state!=='play'||DPR<=1){edAcc=0;edN=0;return;}if(raw>250)return;edAcc+=raw;edN++;if(edAcc<2000)return;const avg=edAcc/edN;edAcc=0;edN=0;if(avg>22){edDpr=DPR>1.5?1.5:1;resize();}}
+function gfxWatch(raw){if(META.eq==='thorn'){gfxAcc=0;gfxN=0;edWatch(raw);return;}if(gfxMode!=='auto'||AUTO_DPR<=1||state!=='play'||raw>100){gfxAcc=0;gfxN=0;return;}gfxAcc+=raw;gfxN++;if(gfxAcc<2500)return;const avg=gfxAcc/gfxN;gfxAcc=0;gfxN=0;if(avg>19&&Math.min(window.devicePixelRatio||1,2)>1){AUTO_DPR=AUTO_DPR>1.5?1.5:1;try{localStorage.setItem('flash_autodpr',AUTO_DPR)}catch(e){}resize();}}
 function setGfx(){gfxMode=gfxMode==='auto'?'hi':gfxMode==='hi'?'lo':'auto';if(gfxMode==='auto')AUTO_DPR=2;try{localStorage.setItem('flash_gfx',gfxMode);localStorage.removeItem('flash_autodpr');}catch(e){}resize();}
 var CAPM=1;const AW=1500,AH=900,TAU=Math.PI*2,FONT='system-ui,-apple-system,"Noto Sans KR",sans-serif';
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -143,7 +144,7 @@ let tut=null,tutForce=false,tutSkipR=null,trial=null;
 let dly=null,echoes=[],dSt=null,dRes=null,dBoard=null,dBoardDay='',dTag='',dLoading=false;
 let spMet=[],spUltK=[],tkS=[];const TKS_L=0.9;const spSky={a:0,t:9,x:0,y:0,st:[],neb:[]};
 let waves2=[],realDt=0,hitstop=0,trauma=0,ts=1,flashT=0,hurtFlash=0,overT=0,camX=AW/2,camY=AH/2,time=0,bannerT=0,bannerText='',strikeFlash=0;
-const VERSION='1127.172';
+const VERSION='1127.173';
 const WCOIN=60,RCOIN_N=3,RCOIN_MAX=600;const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};const rcLeft=()=>{const r=META.rd||{};return r.d===today()?Math.max(0,RCOIN_N-(r.n||0)):RCOIN_N;};let overBtns=null,quitRun=false,rcUsed=false;let hitSrc='',runT=0,endless=false,clearBonus=0,clrW=0,clrK=0;const BOSS_NAMES=['검은 파수꾼','붉은 포격수','심연의 파수꾼'];
 let ult=null,mines=[];const ultMax=()=>U.ultFast?75:100,ultN=()=>rush?4:U.ultMore?8:6;
 const SKINS=[{id:'flash',name:'섬광',price:0,col:'#bff8ff'},{id:'ghost',name:'잔상',price:4000,col:'#8a6cff'},{id:'ink',name:'먹물',price:4000,col:'#e8e8ee'},
@@ -876,7 +877,7 @@ function drawDmPanel(){drawBg();ctx.fillStyle='rgba(5,7,15,0.72)';ctx.fillRect(0
     const b={x:x0+bw-112,y:y+(h-30)/2,w:100,h:30,mid:'all',coins:DM_ALL};rrect(b.x,b.y,b.w,b.h,9);ctx.fillStyle=got?'rgba(255,255,255,0.05)':all?'rgba(255,224,102,0.3)':'rgba(255,224,102,0.06)';ctx.fill();
     txt(got?'받음 ✓':all?'받기 ◆400':'◆400',b.x+b.w/2,b.y+b.h/2,13,got?'rgba(255,255,255,0.5)':'#ffe066',900);if(all&&!got)dmUI.btns.push(b);}
   if(dmMsgT>0){dmMsgT-=1/60;txt(dmMsg,W/2,H-14,13,'#fff',800);}}
-function startMode(m){thFix();if(rankOn()&&!nick&&!nickAsked&&m!=='xmas'&&!(m==='main'&&(tutForce||tutNeeded()))){nickAsked=true;askNick(()=>startMode(m));return;}rush=m==='rush';xmas=m==='xmas';hc=0;dly=m==='daily'?todayBoss():null;if(m==='daily'&&!dly)return;reset();state='play';goFS();if(rush)banner('섬광 러시 · 1분');if(xmas)banner('🎄 메리 크리스마스!');if(m==='main'&&(tutForce||tutNeeded())){if(!tutForce)fnTrack('tut_start');tut={ok:0,spawnT:0.6,win:false,slow:false,done:0};banner('섬광 연습');}tutForce=false;}
+function startMode(m){if(edDpr&&META.eq!=='thorn'){edDpr=0;resize();}thFix();if(rankOn()&&!nick&&!nickAsked&&m!=='xmas'&&!(m==='main'&&(tutForce||tutNeeded()))){nickAsked=true;askNick(()=>startMode(m));return;}rush=m==='rush';xmas=m==='xmas';hc=0;dly=m==='daily'?todayBoss():null;if(m==='daily'&&!dly)return;reset();state='play';goFS();if(rush)banner('섬광 러시 · 1분');if(xmas)banner('🎄 메리 크리스마스!');if(m==='main'&&(tutForce||tutNeeded())){if(!tutForce)fnTrack('tut_start');tut={ok:0,spawnT:0.6,win:false,slow:false,done:0};banner('섬광 연습');}tutForce=false;}
 function hcStart(n){hc=n;rush=false;xmas=false;dly=null;reset();state='play';goFS();banner('하드코어 '+n+'단계');}
 function hcOnScreen(e){const hw=W/(2*S)-10,hh=H/(2*S)-10;return Math.abs(e.x-camX)<hw&&Math.abs(e.y-camY)<hh;}
 function updateHC(dt){hcSpawnT-=dt;
@@ -1661,7 +1662,7 @@ function tBake(){TB={};tDark();
     TB.sword={c:sc,gx:70,gy:40,L:226};}
 }
 const TSW=1;// 칼 크기 배율 (형: 그림 비율 그대로 크게, 공격 범위보다 길어도 OK)
-const tLo=()=>gfxMode==='lo'||(gfxMode==='auto'&&AUTO_DPR<=1);// 저화질: 붉은 테두리 빛·연기·잔상 줄임
+const tLo=()=>gfxMode==='lo'||(gfxMode==='auto'&&AUTO_DPR<=1)||(edDpr>0&&edDpr<=1&&META.eq==='thorn');// 저화질: 붉은 테두리 빛·연기·잔상 줄임
 function thornSword(x,y,a,bl,al,fl,m){if(TIMG.sword){if(!TB)tBake();const I=TIMG.sword,k=bl*TSW/282.75,D=TB.dk;ctx.save();ctx.translate(x,y);ctx.rotate(a);if(fl)ctx.scale(1,-1);
   if(D&&D.o&&al>0.03){// 성능(11-30): 검은 번짐+칼+핏줄을 미리 합친 한 장(D.o) + 붉은 테두리(주 칼만) + 붉은 소용돌이(주 칼만)
     const t=performance.now()/1000,p=D.p,ox=(-116.75-p)*k,oy=(-67.5-p)*k,W=(I.width+p*2)*k,H=(I.height+p*2)*k;
