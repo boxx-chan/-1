@@ -156,7 +156,7 @@ let tut=null,tutForce=false,tutSkipR=null,trial=null;
 let dly=null,echoes=[],dSt=null,dRes=null,dBoard=null,dBoardDay='',dTag='',dLoading=false;
 let spMet=[],spUltK=[],tkS=[],wkS=[];const TKS_L=0.9,WKS_L=0.6;const spSky={a:0,t:9,x:0,y:0,st:[],neb:[]};
 let waves2=[],realDt=0,hitstop=0,trauma=0,ts=1,flashT=0,hurtFlash=0,overT=0,camX=AW/2,camY=AH/2,time=0,bannerT=0,bannerText='',strikeFlash=0;
-const VERSION='1127.116-t45';
+const VERSION='1127.116-t46';
 const WCOIN=60,RCOIN_N=3,RCOIN_MAX=600;const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};const rcLeft=()=>{const r=META.rd||{};return r.d===today()?Math.max(0,RCOIN_N-(r.n||0)):RCOIN_N;};let overBtns=null,quitRun=false,rcUsed=false;let hitSrc='',runT=0,endless=false,clearBonus=0,clrW=0,clrK=0;const BOSS_NAMES=['검은 파수꾼','붉은 포격수','심연의 파수꾼'];
 let ult=null,mines=[];const ultMax=()=>U.ultFast?75:100,ultN=()=>rush?4:U.ultMore?8:6;
 const SKINS=[{id:'flash',name:'섬광',price:0,col:'#bff8ff'},{id:'ghost',name:'잔상',price:500,col:'#8a6cff'},{id:'ink',name:'먹물',price:1200,col:'#e8e8ee'},
@@ -710,7 +710,7 @@ function dAttempt(){const d=kstDay();let o={};try{o=JSON.parse(localStorage.getI
 function dBestGet(){try{const o=JSON.parse(localStorage.getItem('flash_dbest')||'{}');return o.d===kstDay()?o.ms:0;}catch(e){return 0;}}
 function dBestSet(ms){const b=dBestGet();if(!b||ms<b){try{localStorage.setItem('flash_dbest',JSON.stringify({d:kstDay(),ms}));}catch(e){}return true;}return false;}
 function updateDaily(dt){
-  if(dSt&&!dSt.sp){dSt.spT-=dt;if(dSt.spT<=0){dSt.sp=true;const x=AW/2+(P.x<AW/2?220:-220),y=AH/2;const mk=/^m\d$/.test(dly)?+dly[1]:0,ow=wave;if(mk)wave=mk*5;const e=makeBoss(x,y);wave=ow;e.dk=mk?undefined:dly;e.hp=e.maxHp=DAILY_HP[dly]||300;e.gmax=e.guard=DAILY_G[dly]||30;e.name=DAILY_NAME[dly];if(DAILY_COL[dly])e.col=DAILY_COL[dly];if(bpOn)e.name+=' (연습)';e.bornT=runT;e.t=1.0;enemies.push(e);ring(x,y,6,90,'#b8b0c8',0.5,4);burst(x,y,30,'#6a6478',300,0.7,3);banner(DAILY_NAME[dly]);if(dly==='echo')addText(P.x,P.y-60,'잔상은 회피 무적을 뚫어요!','#cfc6e6',16,2.5);}}
+  if(dSt&&!dSt.sp){dSt.spT-=dt;if(dSt.spT<=0){dSt.sp=true;const x=AW/2+(P.x<AW/2?220:-220),y=AH/2;const mk=/^m\d$/.test(dly)?+dly[1]:0,ow=wave;if(mk)wave=mk*5;const e=makeBoss(x,y);wave=ow;e.dk=mk?undefined:dly;e.hp=e.maxHp=DAILY_HP[dly]||300;e.gmax=e.guard=DAILY_G[dly]||30;e.name=DAILY_NAME[dly];if(DAILY_COL[dly])e.col=DAILY_COL[dly];if(bpOn)e.name+=' (연습)';e.bornT=runT;e.t=1.0;enemies.push(e);ring(x,y,6,90,'#b8b0c8',0.5,4);burst(x,y,30,'#6a6478',300,0.7,3);banner(DAILY_NAME[dly]);if(dly==='echo')addText(P.x,P.y-60,'섬광 직후에도 잔상에 맞아요!','#cfc6e6',16,2.5);}}
   if(dSt&&dSt.sp&&enemies.some(e=>e.type==='boss'&&!e.dead)){dSt.mT=(dSt.mT===undefined?3:dSt.mT)-dt;const alive=enemies.filter(e=>!e.dead&&e.type!=='boss').length+markers.length;
     if(dSt.mT<=0){dSt.mT=rnd(3,5);if(alive<3){let x,y,n=0;do{x=rnd(60,AW-60);y=rnd(60,AH-60);n++;}while(Math.hypot(x-P.x,y-P.y)<300&&n<30);markers.push({x,y,type:Math.random()<0.7?'grunt':'shooter',t:0,dur:0.9});}}}
   for(const m of markers){m.t+=dt;if(m.t>=m.dur){m.done=true;const e=makeEnemy(m.type,m.x,m.y);e.hp=e.maxHp=5;enemies.push(e);ring(m.x,m.y,4,50,ET[m.type].col,0.3,3);}}markers=markers.filter(m=>!m.done);
@@ -791,7 +791,7 @@ function drawDailyOver(){
 }
 
 
-const DAILY_DESC={assassin:'아주 빠른 표창을 던져요 · 빨간 선을 보고 미리 피하세요 · 갑자기 등 뒤로 와서 벱니다',echo:'모든 공격을 잔상이 한 번 더 따라 해요 · 잔상은 회피 무적을 뚫어요',storm:'낙뢰가 연달아 떨어지고 발밑을 쫓아와요 · 멈추지 말고 움직이세요 · 가까이 가면 순간이동해 베어요',mirror:'정면 공격을 막고 반격해요 · 뒤나 옆을 노리세요'};
+const DAILY_DESC={assassin:'아주 빠른 표창을 던져요 · 빨간 선을 보고 미리 피하세요 · 갑자기 등 뒤로 와서 벱니다',echo:'모든 공격을 잔상이 한 번 더 따라 해요 · 섬광 직후에도 맞으니 잔상을 보고 베세요',storm:'낙뢰가 연달아 떨어지고 발밑을 쫓아와요 · 멈추지 말고 움직이세요 · 가까이 가면 순간이동해 베어요',mirror:'정면 공격을 막고 반격해요 · 뒤나 옆을 노리세요'};
 let dlUI={};
 function openDLobby(){state='dlobby';dlScroll=0;loadDailyBoard(true);}
 function dLobbyTap(x,y){if(x===undefined||inR(x,y,dlUI.back)){state='title';return;}if(dlUI.go&&inR(x,y,dlUI.go)&&todayBoss()){startMode('daily');return;}}
