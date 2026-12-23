@@ -156,7 +156,7 @@ let tut=null,tutForce=false,tutSkipR=null,trial=null;
 let dly=null,echoes=[],dSt=null,dRes=null,dBoard=null,dBoardDay='',dTag='',dLoading=false;
 let spMet=[],spUltK=[],tkS=[],wkS=[];const TKS_L=0.9,WKS_L=0.6;const spSky={a:0,t:9,x:0,y:0,st:[],neb:[]};
 let waves2=[],realDt=0,hitstop=0,trauma=0,ts=1,flashT=0,hurtFlash=0,overT=0,camX=AW/2,camY=AH/2,time=0,bannerT=0,bannerText='',strikeFlash=0;
-const VERSION='1127.116-t55';
+const VERSION='1127.116-t56';
 const WCOIN=60,RCOIN_N=3,RCOIN_MAX=600;const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};const rcLeft=()=>{const r=META.rd||{};return r.d===today()?Math.max(0,RCOIN_N-(r.n||0)):RCOIN_N;};let overBtns=null,quitRun=false,rcUsed=false;let hitSrc='',runT=0,endless=false,clearBonus=0,clrW=0,clrK=0;const BOSS_NAMES=['검은 파수꾼','붉은 포격수','심연의 파수꾼'];
 let ult=null,mines=[];const ultMax=()=>(chp&&chp.cards.over)?60:U.ultFast?75:100,ultN=()=>rush?4:U.ultMore?8:6;
 const SKINS=[{id:'flash',name:'섬광',price:0,col:'#bff8ff'},{id:'ghost',name:'잔상',price:500,col:'#8a6cff'},{id:'ink',name:'먹물',price:1200,col:'#e8e8ee'},
@@ -1227,21 +1227,25 @@ function drawPause(){
   rs.forEach((r,i)=>{ctx.fillStyle=i===0?'rgba(90,240,255,0.22)':'rgba(255,255,255,0.07)';ctx.fillRect(r.x,r.y,r.w,r.h);ctx.strokeStyle=i===0?'#7ff4ff':'rgba(255,255,255,0.3)';ctx.lineWidth=2;ctx.strokeRect(r.x+1,r.y+1,r.w-2,r.h-2);
     txt(labels[i],r.x+r.w/2,r.y+r.h/2,Math.round(r.h*0.36),'#fff',800);});if(chp)chCardInfo();}
 /* ---------- 챕터 모드 데이터 (방·적·카드 수치는 여기서만 고친다) ---------- */
-// hp=방마다 일반 적 체력 배율 (보스 제외). 섬광 일격 600을 버티고 조금 남아야 카드가 의미 있음
+// hp=방마다 일반 적 체력 배율 (보스 제외), bossHp=보스 체력 배율. 섬광 일격 600을 버티고 조금 남아야 카드가 의미 있음
 // rooms: q=나오는 순서(뒤에 *를 붙이면 정예), cap=동시에 나오는 수, el=재도전 2단계에서 추가되는 정예, deal=안 맞고 깨면 거래
 const CHAPTERS=[
-  {id:'ruin',name:'폐허',col:'#e0b878',hp:[1,1.25,2,2.1,2.2,2.3,2.4,2.4],atk:1,bossWave:5,rooms:[
-    {q:['grunt','grunt','grunt','grunt','grunt'],cap:2,el:'grunt'},
-    {q:['grunt','grunt','shooter','grunt','shooter','grunt','grunt'],cap:3,el:'grunt'},
-    {q:['grunt','hound','grunt','grunt','hound','grunt','grunt'],cap:4,el:'grunt'},
-    {q:['grunt','hound*','grunt','grunt','grunt','grunt','grunt'],cap:3,el:'grunt',deal:1},
-    {q:['golem','grunt','grunt','grunt','golem','grunt','grunt','grunt'],cap:4,el:'hound'},
-    {q:['hound','shooter','hound','shooter','grunt','shooter','hound','grunt','hound'],cap:5,el:'hound'},
-    {q:['golem','hound','shield','grunt','hound','shield','golem','hound','shield','grunt'],cap:5,el:'shield'},
+  {id:'ruin',v:2,name:'폐허',col:'#e0b878',hp:[1,1.25,2,2.1,2.2,2.3,2.4,2.5,2.6,2.7,2.8,2.8],bossHp:1.3,atk:1,bossWave:5,rooms:[
+    {q:['grunt','grunt','grunt','grunt','grunt','grunt'],cap:2,el:'grunt'},
+    {q:['grunt','grunt','shooter','grunt','grunt','shooter','grunt','grunt','grunt'],cap:3,el:'grunt'},
+    {q:['grunt','hound','grunt','grunt','hound','grunt','grunt','hound','grunt'],cap:4,el:'grunt'},
+    {q:['grunt','hound*','grunt','grunt','grunt','hound','grunt','grunt','grunt'],cap:3,el:'grunt',deal:1},
+    {q:['shooter','grunt','shooter','hound','grunt','shooter','hound','grunt','shooter','grunt'],cap:4,el:'hound'},
+    {q:['golem','grunt','grunt','grunt','grunt','golem','grunt','hound','grunt','grunt'],cap:3,el:'hound'},
+    {q:['shield','grunt','shield','shooter','grunt','shield','grunt','shooter','grunt','shield','grunt'],cap:5,el:'hound'},
+    {q:['grunt','golem*','hound','grunt','grunt','hound','grunt','shooter','grunt','hound'],cap:4,el:'hound',deal:1},
+    {q:['hound','shooter','hound','shooter','grunt','shooter','hound','grunt','hound','shooter','hound','grunt'],cap:5,el:'hound'},
+    {q:['shield','hound','golem','grunt','shooter','shield','hound','grunt','shooter','shield','hound','grunt'],cap:5,el:'shield'},
+    {q:['golem','hound','shield','grunt','hound','shield','golem','hound','shield','grunt','hound','golem','grunt'],cap:5,el:'shield'},
     {q:['boss','grunt','grunt'],cap:3}]},
   {id:'factory',name:'공장',col:'#ff9a6a'},{id:'abyss',name:'심연',col:'#a58bff'},{id:'swamp',name:'늪',col:'#8fd07a'},{id:'snow',name:'설원',col:'#a8dcff'}];
 const CH_STAGES=['','적 공격력 +20%','방마다 정예 1명 추가','공격 예고 10% 짧아짐','보스가 처음부터 분노'];
-const CH_HP={grunt:400,shooter:330,shield:400,hound:450,golem:700},CH_ELITE={hp:2.2,r:1.3,atk:1.25},CH_HEAL=100,CH_FROST=0.2,CH_DEAL=200;
+const CH_HP={grunt:400,shooter:330,shield:400,hound:450,golem:700},CH_ELITE={hp:2.2,r:1.3,atk:1.25},CH_HEAL=140,CH_FROST=0.2,CH_DEAL=200;
 // t=[Lv1 문구, Lv2 문구], v=[Lv1 값, Lv2 값]
 // stat=기본 스탯 카드: Lv3까지, 카드 3장 중 많아야 한 장 (CH_STAT_P 확률), s=레벨별 합계 문구
 const CH_STAT_P=0.6,CH_COL={stat:'#8fe08a',atk:'#ffe066',fx:'#7ff4ff',hp:'#ff7fa6',deal:'#ff5a5a'},CH_KIND={stat:'기본',atk:'공격',fx:'섬광',hp:'생존',deal:'거래'};
@@ -1267,7 +1271,8 @@ const CH_CARDS=[
   {id:'over',k:'deal',name:'과부하',t:['난무에 필요한 게이지 100 → 60']}];
 /* ---------- 챕터 모드 ---------- */
 const chLv=id=>chp?(chp.cards[id]||0):0,chCard=id=>CH_CARDS.find(c=>c.id===id),chV=(id,key)=>chCard(id)[key||'v'][chLv(id)-1];
-const chSave=id=>(META.ch&&META.ch[id])||{n:0,t:{}};
+// 방 구성이 바뀌면 data.js의 v를 올린다: 최고 기록만 지우고 열린 단계는 남김
+function chSave(id){const s=META.ch&&META.ch[id];if(!s)return{n:0,t:{}};const v=CHAPTERS.find(c=>c.id===id).v||1;if((s.v||1)!==v){s.v=v;s.t={};}return s;}
 function chStart(ci,stage){if(typeof bpOn!=='undefined')bpOn=false;hc=0;rush=false;xmas=false;dly=null;chNext={ci,stage};reset();state='play';goFS();}
 function chLeave(){chNext=null;reset();state='chsel';}
 function chInit(){// reset()에서 부름
@@ -1278,7 +1283,7 @@ function chRoom(i){const c=chp,R=c.C.rooms[i];c.room=i;c.queue=R.q.slice();if(c.
   wave=1;bullets=[];mines=[];waves2=[];markers=[];P.x=AW/2;P.y=AH/2;P.vx=P.vy=0;P.trail=[];P.wtr=[];camX=P.x;camY=P.y;
   banner(R.q[0]==='boss'?'BOSS':c.C.name+' '+(i+1)+' / '+c.C.rooms.length);}
 function chSpawn(m){const c=chp,k=c.C.hp[Math.min(c.room,c.C.hp.length-1)];let e;
-  if(m.type==='boss'){wave=c.C.bossWave;e=makeBoss(m.x,m.y);wave=1;if(c.stage>=4){e.ph2=true;banner('분노!');}return e;}
+  if(m.type==='boss'){wave=c.C.bossWave;e=makeBoss(m.x,m.y);wave=1;if(c.C.bossHp)e.hp=e.maxHp=Math.round(e.maxHp*c.C.bossHp);if(c.stage>=4){e.ph2=true;banner('분노!');}return e;}
   e=makeEnemy(m.type,m.x,m.y);e.hp=e.maxHp=Math.round((CH_HP[m.type]||e.hp)*k*(m.el?CH_ELITE.hp:1)/10)*10;if(m.el){e.el=true;e.r*=CH_ELITE.r;}
   if(m.type==='golem')e.slamR=200;return e;}
 function updateCh(dt){const c=chp;
@@ -1306,7 +1311,7 @@ function chChoose(i){const c=chp,K=c.pick;if(!K||pickT<0.35)return;
   if(c.C.rooms[c.room].deal&&!c.hurt){c.pick={deal:true,o:CH_CARDS.filter(x=>x.k==='deal'&&!chLv(x.id))};pickT=0;return;}
   chNextRoom();}
 function chNextRoom(){chp.pick=null;chRoom(chp.room+1);state='play';last=performance.now();}
-function chClear(){const c=chp,id=c.C.id;chHalt('chclear');overT=0;ult=null;META.ch=META.ch||{};const s=META.ch[id]=META.ch[id]||{n:0,t:{}};c.isNew=!s.t[c.stage]||runT<s.t[c.stage];if(c.isNew)s.t[c.stage]=runT;c.opened=0;if(c.stage+1>s.n){s.n=c.stage+1;if(s.n<CH_STAGES.length)c.opened=s.n;}saveMeta();SFX.wave();}
+function chClear(){const c=chp,id=c.C.id;chHalt('chclear');overT=0;ult=null;META.ch=META.ch||{};const s=META.ch[id]=chSave(id);s.v=c.C.v||1;c.isNew=!s.t[c.stage]||runT<s.t[c.stage];if(c.isNew)s.t[c.stage]=runT;c.opened=0;if(c.stage+1>s.n){s.n=c.stage+1;if(s.n<CH_STAGES.length)c.opened=s.n;}saveMeta();SFX.wave();}
 function chOver(){if(quitRun){chLeave();return;}state='over';overT=0;flashT=0;ult=null;ts=1;}
 /* 피해 계산 */
 function chBonus(){const c=chp;let b=c.pure;if(chLv('pow'))b+=chV('pow');if(chLv('rush'))b+=c.rush;if(chLv('edge'))b+=Math.min(chV('edge','m'),(1-P.hp/P.maxHp)*chV('edge'));return b;}
