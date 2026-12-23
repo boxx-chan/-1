@@ -156,7 +156,7 @@ let tut=null,tutForce=false,tutSkipR=null,trial=null;
 let dly=null,echoes=[],dSt=null,dRes=null,dBoard=null,dBoardDay='',dTag='',dLoading=false;
 let spMet=[],spUltK=[],tkS=[],wkS=[];const TKS_L=0.9,WKS_L=0.6;const spSky={a:0,t:9,x:0,y:0,st:[],neb:[]};
 let waves2=[],realDt=0,hitstop=0,trauma=0,ts=1,flashT=0,hurtFlash=0,overT=0,camX=AW/2,camY=AH/2,time=0,bannerT=0,bannerText='',strikeFlash=0;
-const VERSION='1127.116-t52';
+const VERSION='1127.116-t53';
 const WCOIN=60,RCOIN_N=3,RCOIN_MAX=600;const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};const rcLeft=()=>{const r=META.rd||{};return r.d===today()?Math.max(0,RCOIN_N-(r.n||0)):RCOIN_N;};let overBtns=null,quitRun=false,rcUsed=false;let hitSrc='',runT=0,endless=false,clearBonus=0,clrW=0,clrK=0;const BOSS_NAMES=['검은 파수꾼','붉은 포격수','심연의 파수꾼'];
 let ult=null,mines=[];const ultMax=()=>(chp&&chp.cards.over)?60:U.ultFast?75:100,ultN=()=>rush?4:U.ultMore?8:6;
 const SKINS=[{id:'flash',name:'섬광',price:0,col:'#bff8ff'},{id:'ghost',name:'잔상',price:500,col:'#8a6cff'},{id:'ink',name:'먹물',price:1200,col:'#e8e8ee'},
@@ -1242,7 +1242,7 @@ const CHAPTERS=[
     {q:['boss','grunt','grunt'],cap:3}]},
   {id:'factory',name:'공장',col:'#ff9a6a'},{id:'abyss',name:'심연',col:'#a58bff'},{id:'swamp',name:'늪',col:'#8fd07a'},{id:'snow',name:'설원',col:'#a8dcff'}];
 const CH_STAGES=['','적 공격력 +20%','방마다 정예 1명 추가','공격 예고 10% 짧아짐','보스가 처음부터 분노'];
-const CH_HP={grunt:400,shooter:330,shield:400,hound:450,golem:700},CH_ELITE={hp:2.2,r:1.3,atk:1.25},CH_HEAL=100,CH_DEAL=200;
+const CH_HP={grunt:400,shooter:330,shield:400,hound:450,golem:700},CH_ELITE={hp:2.2,r:1.3,atk:1.25},CH_HEAL=100,CH_FROST=0.2,CH_DEAL=200;
 // t=[Lv1 문구, Lv2 문구], v=[Lv1 값, Lv2 값]
 const CH_COL={atk:'#ffe066',fx:'#7ff4ff',hp:'#ff7fa6',deal:'#ff5a5a'},CH_KIND={atk:'공격',fx:'섬광',hp:'생존',deal:'거래'};
 const CH_CARDS=[
@@ -1250,7 +1250,7 @@ const CH_CARDS=[
   {id:'fan',k:'atk',name:'갈래 검기',t:['2타가 검기 3개를 부채꼴로 날림 · 개당 60','검기 피해 60 → 100'],v:[0.6,1]},
   {id:'orbit',k:'atk',name:'맴도는 칼날',t:['칼날 2개가 주위를 돎 · 닿을 때마다 100','칼날 2개 → 3개'],v:[2,3]},
   {id:'bolt',k:'atk',name:'뇌전',t:['세 번째 적중마다 가까운 적 2명에게 150','번개 대상 2명 → 4명'],v:[2,4]},
-  {id:'frost',k:'atk',name:'서리',t:['맞은 적의 이동이 2초간 30% 느려짐','이동 감소 30% → 50%'],v:[0.3,0.5]},
+  {id:'frost',k:'atk',name:'서리',t:['맞은 적이 2초간 30% 느려지고 받는 피해 +20%','이동 감소 30% → 50%'],v:[0.3,0.5]},
   {id:'boom',k:'atk',name:'연쇄 폭발',t:['죽은 적이 터져 주변 적에게 200','폭발 피해 200 → 400'],v:[2,4]},
   {id:'link',k:'fx',name:'이어베기',t:['섬광 일격이 가까운 적 2명에게 60% 피해로 이어짐','이어지는 적 2명 → 4명'],v:[2,4]},
   {id:'exec',k:'fx',name:'단두',t:['일격에 맞은 적의 체력이 30% 이하면 즉사 · 보스는 일격 피해 +20%','45% 이하면 즉사 · 보스 +40%'],v:[0.3,0.45],b:[1.2,1.4]},
@@ -1307,13 +1307,13 @@ function chOver(){if(quitRun){chLeave();return;}state='over';overT=0;flashT=0;ul
 function chBonus(){const c=chp;let b=c.pure;if(chLv('rush'))b+=c.rush;if(chLv('edge'))b+=Math.min(chV('edge','m'),(1-P.hp/P.maxHp)*chV('edge'));return b;}
 const chHard=e=>e.type==='golem'&&e.state==='move';
 function chHit(e,dmg,strike){const c=chp;dmg*=1+chBonus();
-  if(chLv('frost')){e.slowT=2;e.slow=chV('frost');}
+  if(chLv('frost')){if(e.slowT>0)dmg*=1+CH_FROST;e.slowT=2;e.slow=chV('frost');}
   if(strike&&hitSrc!=='ult'&&chLv('exec')){if(e.type==='boss')dmg*=chV('exec','b');else if(!chHard(e)&&e.hp-dmg>0&&e.hp-dmg<=e.maxHp*chV('exec')){dmg=e.hp;addText(e.x,e.y-e.r-34,'단두','#ff8da6',22,0.9);}}
   if(!strike&&hitSrc===''&&chLv('bolt')&&++c.hits%3===0)c.q.push({t:0.05,f:()=>chBolt(e.x,e.y)});
   return dmg;}
 function chHardHit(e,dmg,a){e.hp-=dmg*0.1;e.hitF=0.06;addText(e.x+rnd(-8,8),e.y-e.r-6,fmtD(dmg*0.1),'#9fb0be',13,0.5);sparks(e.x-Math.cos(a)*e.r,e.y-Math.sin(a)*e.r,a+Math.PI,6,'#cfd8e0',300);SFX.tink();addCombo();if(e.hp<=0)killEnemy(e,false);}
 function chAuto(e,dmg,col){// 저절로 들어가는 피해: 충전·게이지·경직·넉백 없음
-  if(e.dead||e.spawnT>0)return;dmg*=1+chBonus();if(P.pow>0)dmg*=POW_MUL;if(chLv('frost')){e.slowT=2;e.slow=chV('frost');}
+  if(e.dead||e.spawnT>0)return;dmg*=1+chBonus();if(P.pow>0)dmg*=POW_MUL;if(chLv('frost')){if(e.slowT>0)dmg*=1+CH_FROST;e.slowT=2;e.slow=chV('frost');}
   if(e.type==='boss'){if(e.state!=='stun'){e.guard=Math.max(Math.min(e.guard,0.5),e.guard-0.3);e.hitF=0.05;return;}dmg*=2;}else if(chHard(e))dmg*=0.1;
   e.hp-=dmg;e.hitF=0.08;addText(e.x+rnd(-8,8),e.y-e.r-4,fmtD(dmg),col||'#cfe',14,0.5);
   if(e.hp<=0){if(e.type==='boss')killBoss(e,false);else killEnemy(e,false);}}
