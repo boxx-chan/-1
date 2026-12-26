@@ -156,7 +156,7 @@ let tut=null,tutForce=false,tutSkipR=null,trial=null;
 let dly=null,echoes=[],dSt=null,dRes=null,dBoard=null,dBoardDay='',dTag='',dLoading=false;
 let spMet=[],spUltK=[],tkS=[],wkS=[];const TKS_L=0.9,WKS_L=0.6;const spSky={a:0,t:9,x:0,y:0,st:[],neb:[]};
 let waves2=[],realDt=0,hitstop=0,trauma=0,ts=1,flashT=0,hurtFlash=0,overT=0,camX=AW/2,camY=AH/2,time=0,bannerT=0,bannerText='',strikeFlash=0;
-const VERSION='1127.116-t56';
+const VERSION='1127.116-t57';
 const WCOIN=60,RCOIN_N=3,RCOIN_MAX=600;const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};const rcLeft=()=>{const r=META.rd||{};return r.d===today()?Math.max(0,RCOIN_N-(r.n||0)):RCOIN_N;};let overBtns=null,quitRun=false,rcUsed=false;let hitSrc='',runT=0,endless=false,clearBonus=0,clrW=0,clrK=0;const BOSS_NAMES=['검은 파수꾼','붉은 포격수','심연의 파수꾼'];
 let ult=null,mines=[];const ultMax=()=>(chp&&chp.cards.over)?60:U.ultFast?75:100,ultN=()=>rush?4:U.ultMore?8:6;
 const SKINS=[{id:'flash',name:'섬광',price:0,col:'#bff8ff'},{id:'ghost',name:'잔상',price:500,col:'#8a6cff'},{id:'ink',name:'먹물',price:1200,col:'#e8e8ee'},
@@ -1228,7 +1228,7 @@ function drawPause(){
     txt(labels[i],r.x+r.w/2,r.y+r.h/2,Math.round(r.h*0.36),'#fff',800);});if(chp)chCardInfo();}
 /* ---------- 챕터 모드 데이터 (방·적·카드 수치는 여기서만 고친다) ---------- */
 // hp=방마다 일반 적 체력 배율 (보스 제외), bossHp=보스 체력 배율. 섬광 일격 600을 버티고 조금 남아야 카드가 의미 있음
-// rooms: q=나오는 순서(뒤에 *를 붙이면 정예), cap=동시에 나오는 수, el=재도전 2단계에서 추가되는 정예, deal=안 맞고 깨면 거래
+// rooms: q=나오는 순서(뒤에 *를 붙이면 정예), cap=동시에 나오는 수, el=재도전 2단계에서 추가되는 정예, deal=깨면 거래가 무조건 나옴
 const CHAPTERS=[
   {id:'ruin',v:2,name:'폐허',col:'#e0b878',hp:[1,1.25,2,2.1,2.2,2.3,2.4,2.5,2.6,2.7,2.8,2.8],bossHp:1.3,atk:1,bossWave:5,rooms:[
     {q:['grunt','grunt','grunt','grunt','grunt','grunt'],cap:2,el:'grunt'},
@@ -1308,7 +1308,7 @@ function chGain(id){const lv=chLv(id);if(id==='long'){if(lv===1)U.range+=0.25;el
 function chChoose(i){const c=chp,K=c.pick;if(!K||pickT<0.35)return;
   if(K.deal){if(i<0){chNextRoom();return;}const d=K.o[i];if(!d)return;c.cards[d.id]=1;P.maxHp-=CH_DEAL;P.hp=Math.min(P.hp,P.maxHp);chNextRoom();SFX.slam();return;}
   const d=K.o[i];if(!d)return;c.cards[d.id]=chLv(d.id)+1;chGain(d.id);SFX.wave();vib(20);
-  if(c.C.rooms[c.room].deal&&!c.hurt){c.pick={deal:true,o:CH_CARDS.filter(x=>x.k==='deal'&&!chLv(x.id))};pickT=0;return;}
+  if(c.C.rooms[c.room].deal&&CH_CARDS.some(x=>x.k==='deal'&&!chLv(x.id))){c.pick={deal:true,o:CH_CARDS.filter(x=>x.k==='deal'&&!chLv(x.id))};pickT=0;return;}
   chNextRoom();}
 function chNextRoom(){chp.pick=null;chRoom(chp.room+1);state='play';last=performance.now();}
 function chClear(){const c=chp,id=c.C.id;chHalt('chclear');overT=0;ult=null;META.ch=META.ch||{};const s=META.ch[id]=chSave(id);s.v=c.C.v||1;c.isNew=!s.t[c.stage]||runT<s.t[c.stage];if(c.isNew)s.t[c.stage]=runT;c.opened=0;if(c.stage+1>s.n){s.n=c.stage+1;if(s.n<CH_STAGES.length)c.opened=s.n;}saveMeta();SFX.wave();}
@@ -1432,10 +1432,10 @@ function chHud(){if(state!=='play')return;const c=chp,left=c.queue.length+marker
   if(!enemies.some(e=>e.type==='boss'&&!e.dead))txt('남은 적 '+left,W/2,50,12,'rgba(255,255,255,0.7)',700);
   let x=30,y=96;for(const k of CH_CARDS){const lv=chLv(k.id);if(!lv)continue;const used=k.id==='life'&&c.revived;ctx.globalAlpha=used?0.3:0.95;rrect(x-13,y-13,26,26,7);ctx.fillStyle='rgba(8,12,24,0.7)';ctx.fill();ctx.strokeStyle=CH_COL[k.k];ctx.lineWidth=lv>1?2.5:1.2;ctx.stroke();chIcon(k.id,x,y,14,CH_COL[k.k]);ctx.globalAlpha=1;x+=31;if(x>30+31*4){x=30;y+=31;}}
   const b=Math.round(chBonus()*100);if(b>0)txt('피해 +'+b+'%',152,72,12,'#ffb36a',800,'left');}
-function chCardRects(){const n=chp.pick.o.length,gap=14,cw=Math.min(236,(W-60-gap*(n-1))/n),ch=Math.min(H-150,250),x0=W/2-(cw*n+gap*(n-1))/2,y0=Math.max(66,(H-ch)/2-(chp.pick.deal?14:-6));return chp.pick.o.map((c,i)=>({x:x0+i*(cw+gap),y:y0,w:cw,h:ch}));}
+function chCardRects(){const n=chp.pick.o.length,gap=14,cw=Math.min(236,(W-60-gap*(n-1))/n),ch=Math.min(H-150,250),x0=W/2-(cw*n+gap*(n-1))/2,y0=chp.pick.deal?Math.max(74,(H-ch)/2-4):Math.max(66,(H-ch)/2+6);return chp.pick.o.map((c,i)=>({x:x0+i*(cw+gap),y:y0,w:cw,h:ch}));}
 const chNoRect=()=>({x:W/2-90,y:H-56,w:180,h:42});
 function drawChPick(){const K=chp.pick;if(!K)return;ctx.fillStyle='rgba(5,7,15,0.84)';ctx.fillRect(0,0,W,H);
-  txt(K.deal?'거래':'증강 선택',W/2,H*0.075+4,Math.round(clamp(H*0.06,20,30)),K.deal?'#ff7a7a':'#fff',900);if(K.deal)txt('최대 체력 '+P.maxHp.toLocaleString()+' → '+(P.maxHp-CH_DEAL).toLocaleString(),W/2,H*0.075+27,13,'#ffb0b0',700);
+  txt(K.deal?'거래':'증강 선택',W/2,H*0.075+(K.deal?-6:4),Math.round(clamp(H*0.06,20,30)),K.deal?'#ff7a7a':'#fff',900);if(K.deal)txt('최대 체력 -'+CH_DEAL+'  ('+P.maxHp.toLocaleString()+' → '+(P.maxHp-CH_DEAL).toLocaleString()+')',W/2,H*0.075+24,22,'#ff4d5e',900);
   const a=Math.min(1,pickT/0.35);chCardRects().forEach((r,i)=>{const c=K.o[i],col=CH_COL[c.k],lv=chLv(c.id),y=r.y+(1-a)*20;ctx.globalAlpha=a;
     rrect(r.x,y,r.w,r.h,14);ctx.fillStyle='#121a30';ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=2;ctx.stroke();
     txt(CH_KIND[c.k],r.x+14,y+18,12,col,800,'left');if(c.k!=='deal')txt(lv?'Lv '+(lv+1):'새 카드',r.x+r.w-14,y+18,12,lv?'#fff':'rgba(255,255,255,0.55)',800,'right');
