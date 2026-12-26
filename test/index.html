@@ -156,7 +156,7 @@ let tut=null,tutForce=false,tutSkipR=null,trial=null;
 let dly=null,echoes=[],dSt=null,dRes=null,dBoard=null,dBoardDay='',dTag='',dLoading=false;
 let spMet=[],spUltK=[],tkS=[],wkS=[];const TKS_L=0.9,WKS_L=0.6;const spSky={a:0,t:9,x:0,y:0,st:[],neb:[]};
 let waves2=[],realDt=0,hitstop=0,trauma=0,ts=1,flashT=0,hurtFlash=0,overT=0,camX=AW/2,camY=AH/2,time=0,bannerT=0,bannerText='',strikeFlash=0;
-const VERSION='1127.116-t58';
+const VERSION='1127.116-t59';
 const WCOIN=60,RCOIN_N=3,RCOIN_MAX=600;const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};const rcLeft=()=>{const r=META.rd||{};return r.d===today()?Math.max(0,RCOIN_N-(r.n||0)):RCOIN_N;};let overBtns=null,quitRun=false,rcUsed=false;let hitSrc='',runT=0,endless=false,clearBonus=0,clrW=0,clrK=0;const BOSS_NAMES=['검은 파수꾼','붉은 포격수','심연의 파수꾼'];
 let ult=null,mines=[];const ultMax=()=>(chp&&chp.cards.over)?60:U.ultFast?75:100,ultN=()=>rush?4:U.ultMore?8:6;
 const SKINS=[{id:'flash',name:'섬광',price:0,col:'#bff8ff'},{id:'ghost',name:'잔상',price:500,col:'#8a6cff'},{id:'ink',name:'먹물',price:1200,col:'#e8e8ee'},
@@ -1251,7 +1251,7 @@ const CH_HP={grunt:400,shooter:330,shield:400,hound:450,golem:700},CH_ELITE={hp:
 const CH_COL={stat:'#8fe08a',atk:'#ffe066',fx:'#7ff4ff',deal:'#ff5a5a'},CH_KIND={stat:'기본',atk:'공격',fx:'섬광',deal:'거래'};
 const CH_CARDS=[
   {id:'echo',k:'atk',name:'잔격',t:['3타 찌르기가 1.5배 피해로 한 번 더 나감','두 번째 찌르기 피해 1.5배 → 2.5배'],v:[1.5,2.5]},
-  {id:'fan',k:'atk',name:'갈래 검기',t:['2타가 검기 3개를 부채꼴로 날림 · 개당 120','검기 3개 → 5개'],v:[3,5]},
+  {id:'fan',k:'atk',name:'갈래 검기',t:['2타가 검기 3개를 부채꼴로 날림 · 개당 80','검기 3개 → 5개'],v:[3,5]},
   {id:'orbit',k:'atk',name:'맴도는 칼날',t:['칼날 3개가 주위를 돎 · 닿을 때마다 120','칼날 3개 → 5개'],v:[3,5]},
   {id:'bolt',k:'atk',name:'뇌전',t:['세 번째 적중마다 가까운 적 3명에게 150','번개 대상 3명 → 6명'],v:[3,6]},
   {id:'frost',k:'atk',name:'서리',t:['맞은 적이 2초간 40% 느려지고 받는 피해 +30%','60% 느려짐 · 받는 피해 +50%'],v:[0.4,0.6]},
@@ -1260,11 +1260,11 @@ const CH_CARDS=[
   {id:'edge',k:'atk',name:'벼랑 끝',t:['잃은 체력 1%마다 피해 +1% · 최대 +70%','1%마다 +1.5% · 최대 +110%'],v:[1,1.5],m:[0.7,1.1]},
   {id:'pure',k:'atk',name:'무결',t:['안 맞고 방을 깰 때마다 피해 +10% · 최대 +50%','+15% · 최대 +90%'],v:[0.1,0.15],m:[0.5,0.9]},
   {id:'link',k:'fx',name:'이어베기',t:['섬광 일격이 가까운 적 6명에게 똑같은 피해로 이어짐','이어지는 적 6명 → 12명'],v:[6,12]},
-  {id:'exec',k:'fx',name:'단두',t:['일격에 맞은 적의 체력이 50% 이하면 즉사 · 보스는 일격 피해 +60%','75% 이하면 즉사 · 보스 +120%'],v:[0.5,0.75],b:[1.6,2.2]},
+  {id:'exec',k:'fx',name:'단두',t:['일격에 맞은 적의 체력이 30% 이하면 즉사 · 일격으로 처치하면 섬광 0.5칸 회복','40% 이하면 즉사 · 섬광 1칸 회복'],v:[0.3,0.4],b:[1.3,1.5],c:[0.5,1]},
   {id:'after',k:'fx',name:'잔광',t:['섬광이 터진 자리에 분신이 남아 주변을 800으로 벰','분신이 두 번 벰'],v:[1,2]},
   {id:'rush',k:'fx',name:'몰아치기',t:['섬광마다 모든 피해 +20% · 최대 +100% · 맞으면 0','최대 +100% → +180%'],v:[1,1.8]},
   {id:'pow',k:'stat',name:'연마',max:5,w:2,t:['공격력 +30%','공격력 +30% → +60%','공격력 +60% → +90%','공격력 +90% → +120%','공격력 +120% → +150%'],s:['공격력 +30%','공격력 +60%','공격력 +90%','공격력 +120%','공격력 +150%'],v:[0.3,0.6,0.9,1.2,1.5]},
-  {id:'body',k:'stat',name:'단련',max:5,w:1,t:['최대 체력 +150 · 체력 150 회복','최대 체력 +150 → +300 · 체력 150 회복','최대 체력 +300 → +450 · 체력 150 회복','최대 체력 +450 → +600 · 체력 150 회복','최대 체력 +600 → +750 · 체력 150 회복'],s:['최대 체력 +150','최대 체력 +300','최대 체력 +450','최대 체력 +600','최대 체력 +750']},
+  {id:'body',k:'stat',name:'단련',max:5,w:1,t:['최대 체력 +200 · 체력 200 회복','최대 체력 +200 → +400 · 체력 200 회복','최대 체력 +400 → +600 · 체력 200 회복','최대 체력 +600 → +800 · 체력 200 회복','최대 체력 +800 → +1000 · 체력 200 회복'],s:['최대 체력 +200','최대 체력 +400','최대 체력 +600','최대 체력 +800','최대 체력 +1000']},
   {id:'step',k:'stat',name:'보법',max:3,w:1,t:['회피 대기시간 -0.12초','회피 대기시간 -0.12초 → -0.24초','회피 대기시간 -0.24초 → -0.36초'],s:['회피 대기시간 -0.12초','회피 대기시간 -0.24초','회피 대기시간 -0.36초']},
   {id:'life',k:'deal',name:'두 번째 숨',t:['죽으면 체력 50%로 한 번 부활']},
   {id:'blood',k:'deal',name:'피의 계약',t:['적을 처치할 때마다 체력 10 회복']},
@@ -1306,7 +1306,7 @@ function chOpenPick(){const c=chp,o=[],pool=k=>CH_CARDS.filter(x=>x.k!=='deal'&&
   for(const k of ['atk','fx','stat']){const l=pool(k);if(l.length)o.push(take(l));}
   while(o.length<3&&pool().length)o.push(take(pool()));
   c.pick={deal:false,o};chHalt('chpick');}
-function chGain(id){const lv=chLv(id);if(id==='long'){if(lv===1)U.range+=0.4;else U.long=true;}else if(id==='body'){P.maxHp+=150;heal(150);}else if(id==='step'){U.dashRed+=0.12;applyU();}}
+function chGain(id){const lv=chLv(id);if(id==='long'){if(lv===1)U.range+=0.4;else U.long=true;}else if(id==='body'){P.maxHp+=200;heal(200);}else if(id==='step'){U.dashRed+=0.12;applyU();}}
 function chChoose(i){const c=chp,K=c.pick;if(!K||pickT<0.35)return;
   if(K.deal){if(i<0){chNextRoom();return;}const d=K.o[i];if(!d)return;c.cards[d.id]=1;P.maxHp-=CH_DEAL;P.hp=Math.min(P.hp,P.maxHp);chNextRoom();SFX.slam();return;}
   const d=K.o[i];if(!d)return;c.cards[d.id]=chLv(d.id)+1;chGain(d.id);SFX.wave();vib(20);
@@ -1336,10 +1336,10 @@ function chKill(e){const c=chp;if(chLv('blood'))heal(10);
   if(chLv('boom')&&e.type!=='boss'){const x=e.x,y=e.y;c.q.push({t:0.1,f:()=>{ring(x,y,12,150,'#ff9a4a',0.3,6);burst(x,y,14,'#ffb060',420,0.35,3);for(const o of chNear(x,y,150,99))chAuto(o,chV('boom')*ATK,'#ffb060');}});}}
 function chFlash(){const c=chp;if(chLv('rush'))c.rush=Math.min(chV('rush'),c.rush+0.2);}
 function chAfter(x,y){const c=chp;for(let i=0;i<chV('after');i++)c.clones.push({x,y,a:P.face+i*2.2,t:-0.5-i*0.35,d:0.28,hit:false,first:!i});}
-function chStrike(ex,ey,dmg){const c=chp,hitL=c.struck;c.struck=[];if(chLv('after'))chAfter(ex,ey);if(!chLv('link')||!hitL.length)return;let px=ex,py=ey;
+function chStrike(ex,ey,dmg){const c=chp,hitL=c.struck;c.struck=[];if(chLv('exec')&&hitL.some(e=>e.dead))P.charge=Math.min(MAX_CHARGE,P.charge+chV('exec','c'));if(chLv('after'))chAfter(ex,ey);if(!chLv('link')||!hitL.length)return;let px=ex,py=ey;
   for(const e of chNear(ex,ey,420,chV('link'),hitL)){lines.push({x1:px,y1:py,x2:e.x,y2:e.y,t:0,dur:0.4,c:'150,255,255'});const a=Math.atan2(e.y-py,e.x-px);px=e.x;py=e.y;hitSrc='shock';hitEnemy(e,dmg,a,320,true);hitSrc='';}}
 function chSwing(step,a){const c=chp;
-  if(step===2&&chLv('fan'))for(let i=0,n=chV('fan');i<n;i++){const b=a+(i-(n-1)/2)*0.32;waves2.push({x:P.x+Math.cos(b)*30,y:P.y+Math.sin(b)*30,a:b,vx:Math.cos(b)*620,vy:Math.sin(b)*620,t:0,life:0.45,hits:new Set(),dmg:1.2*ATK,sc:0.8,ch:true});}
+  if(step===2&&chLv('fan'))for(let i=0,n=chV('fan');i<n;i++){const b=a+(i-(n-1)/2)*0.32;waves2.push({x:P.x+Math.cos(b)*30,y:P.y+Math.sin(b)*30,a:b,vx:Math.cos(b)*620,vy:Math.sin(b)*620,t:0,life:0.45,hits:new Set(),dmg:0.8*ATK,sc:0.8,ch:true});}
   if(step===3&&chLv('echo'))c.q.push({t:0.16,f:()=>{const p=P,L=THRUST_L*(U.long?1.4:1),ex=p.x+Math.cos(a)*L,ey=p.y+Math.sin(a)*L;slashes.push({a,range:L,t:0,dur:0.22,step:3,thrust:true,ws:Math.random()*1e9|0});lines.push({x1:p.x,y1:p.y,x2:ex,y2:ey,t:0,dur:0.2,c:'255,233,160'});SFX.swing(3);let n=0;
     for(const e of enemies)if(!e.dead&&e.spawnT<=0&&segDist(e.x,e.y,p.x,p.y,ex,ey)<e.r+(U.long?28:16)){hitEnemy(e,3*ATK*chV('echo'),a,300,false,true);n++;}addUlt(2*n);if(n)hitstop=Math.max(hitstop,0.05);}});}
 function chRevive(){if(!chLv('life')||chp.revived)return false;chp.revived=true;P.hp=Math.round(P.maxHp*0.5);P.inv=2;addText(P.x,P.y-60,'두 번째 숨','#ff8a8a',26,1.4);ring(P.x,P.y,10,240,'#ff5a5a',0.6,8);burst(P.x,P.y,30,'#ff8a8a',520,0.6,3);SFX.ult();strikeFlash=0.7;return true;}
